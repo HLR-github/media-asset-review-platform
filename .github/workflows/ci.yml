@@ -28,19 +28,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Start MySQL, Redis and MinIO
+      - name: Start MySQL, Redis and S3-compatible storage
         run: |
           docker run -d --name mysql -p 3306:3306 \
             -e MYSQL_ROOT_PASSWORD=root-ci -e MYSQL_DATABASE=media_review_test \
             mysql:8.0 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
           docker run -d --name redis -p 6379:6379 redis:7-alpine
+          # 上游 minio/minio 镜像已不可用；RustFS 提供同端口的 S3 兼容 API。
           docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=mediaadmin -e MINIO_ROOT_PASSWORD=mediaadmin-secret \
-            minio/minio:latest server /data
+            -e RUSTFS_ACCESS_KEY=mediaadmin -e RUSTFS_SECRET_KEY=mediaadmin-secret \
+            -e RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS='*' -e RUSTFS_VOLUMES=/data \
+            -e RUSTFS_OBS_LOGGER_LEVEL=warn \
+            rustfs/rustfs:latest /data
           for i in $(seq 1 90); do
             if docker exec mysql mysqladmin ping -uroot -proot-ci --silent >/dev/null 2>&1 \
                && docker exec redis redis-cli ping 2>/dev/null | grep -q PONG \
-               && curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null 2>&1; then
+               && curl -fsS http://127.0.0.1:9000/health >/dev/null 2>&1; then
               echo "dependencies ready"
               exit 0
             fi
