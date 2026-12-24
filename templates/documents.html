@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Documents</p>
+    <h1>文稿</h1>
+    <p class="muted">新闻稿与推送稿分开管理。草稿有版本、送审有回退、变更请求可追踪。</p>
+  </div>
+  {% if current_user.role in ('director', 'editor') %}
+  <div class="page-actions"><button class="btn btn-primary" id="new-doc-btn" type="button">＋ 新建文稿</button></div>
+  {% endif %}
+</section>
+
+<div class="filter-bar">
+  <div class="search-input">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="document-search" type="search" placeholder="搜索文稿标题…">
+  </div>
+  <select id="document-type-filter" aria-label="按类型筛选">
+    <option value="">全部类型</option>
+    <option value="NEWS">新闻稿</option>
+    <option value="PUSH">推送稿</option>
+  </select>
+  <select id="document-status-filter" aria-label="按状态筛选">
+    <option value="">全部状态</option>
+    <option value="DRAFT">草稿</option>
+    <option value="SUBMITTED">待审核</option>
+    <option value="APPROVED">已通过</option>
+    <option value="PUBLISHED">已发布</option>
+    <option value="ARCHIVED">已归档</option>
+  </select>
+  <select id="document-activity-filter" aria-label="按活动筛选">
+    <option value="">全部活动</option>
+    {% for a in activities_list %}<option value="{{ a.id }}">{{ a.title }}</option>{% endfor %}
+  </select>
+  <span class="filter-count" id="document-count">—</span>
+</div>
+
+<div id="document-list" aria-live="polite"><div class="empty small">正在加载文稿…</div></div>
+<div class="load-more"><button class="btn btn-ghost" id="document-load-more" type="button" hidden>加载更多</button></div>
+{% endblock %}

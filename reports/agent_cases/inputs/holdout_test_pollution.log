@@ -1,0 +1,10 @@
+F
+=================================== FAILURES ===================================
+_________________ test_activity_asset_count_is_clean _________________
+tests/integration/test_assets_flow.py:131: in test_activity_asset_count_is_clean
+    assert payload["total"] == 1
+E   AssertionError: assert 2 == 1
+E   residual data: found leftover asset from previous test; clean_state teardown did not run
+=========================== short test summary info ============================
+FAILED tests/integration/test_assets_flow.py::test_activity_asset_count_is_clean
+1 failed in 0.81s

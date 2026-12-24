@@ -1,0 +1,11 @@
+F
+=================================== FAILURES ===================================
+______________ test_document_preview_layout_matches_design ______________
+tests/integration/test_pages_flow.py:51: in test_document_preview_layout_matches_design
+    assert "预览" in page.data
+E   AssertionError: assert False
+--------------------------- Captured log call ---------------------------
+INFO app.pages: GET /documents/1 200
+=========================== short test summary info ============================
+FAILED tests/integration/test_pages_flow.py::test_document_preview_layout_matches_design
+1 failed in 0.32s

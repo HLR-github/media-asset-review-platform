@@ -1,0 +1,9 @@
+fault_mode,test_node,detected,pytest_exit_code,duration_seconds,failure_summary
+cache_stale,tests/integration/test_core_utility_flow.py::test_asset_detail_cache_hit_and_write_invalidation,YES,1,2.48,1 failed in 1.99s
+duplicate_review,tests/integration/test_documents_versions_flow.py::test_document_return_new_version_and_duplicate_review,YES,1,2.0,1 failed in 1.55s
+permission_bypass,tests/integration/test_assets_lifecycle_flow.py::test_upload_validation_duplicate_version_download,YES,1,2.34,1 failed in 1.86s
+duplicate_upload,tests/integration/test_assets_lifecycle_flow.py::test_upload_validation_duplicate_version_download,YES,1,2.08,1 failed in 1.62s
+illegal_state_transition,tests/integration/test_assets_lifecycle_flow.py::test_asset_review_publish_archive_permissions,YES,1,2.33,1 failed in 1.85s
+version_mismatch,tests/integration/test_documents_versions_flow.py::test_document_review_publish_archive_and_copy_to_push,YES,1,1.81,1 failed in 1.36s
+orphan_file,tests/integration/test_assets_lifecycle_flow.py::test_upload_validation_duplicate_version_download,YES,1,2.09,1 failed in 1.62s
+audit_missing,tests/integration/test_audit_fault_flow.py::test_audit_missing_fault_suppresses_audit,YES,1,2.0,1 failed in 1.55s

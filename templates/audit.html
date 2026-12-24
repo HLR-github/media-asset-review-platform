@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Audit Log</p>
+    <h1>审计日志</h1>
+    <p class="muted">所有关键操作都会留下带 request_id 的不可变记录，仅导演可查。</p>
+  </div>
+  <div class="page-actions"><button class="btn btn-ghost" id="audit-refresh" type="button">刷新</button></div>
+</section>
+
+<form class="filter-bar" id="audit-filters">
+  <input id="audit-search" type="search" placeholder="搜索 action 或 entity_type…" aria-label="搜索审计日志">
+  <select id="audit-actor" aria-label="按操作人筛选">
+    <option value="">全部操作人</option>
+    {% for u in users %}<option value="{{ u.id }}">{{ u.name }}（{{ u.email }}）</option>{% endfor %}
+  </select>
+  <select id="audit-entity-type" aria-label="按对象类型筛选">
+    <option value="">全部对象</option>
+    <option value="asset">素材</option>
+    <option value="document">文稿</option>
+    <option value="activity">活动</option>
+    <option value="task">任务</option>
+    <option value="user">用户</option>
+    <option value="backup_job">备份任务</option>
+    <option value="review">审核</option>
+  </select>
+  <button class="btn btn-ghost" type="submit">查询</button>
+  <span class="filter-count" id="audit-count">—</span>
+</form>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="table audit-table">
+      <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>摘要</th></tr></thead>
+      <tbody id="audit-tbody"><tr><td colspan="5"><div class="empty small">正在加载审计日志…</div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+<div class="pagination-bar">
+  <button class="btn btn-sm btn-ghost" id="audit-prev" type="button">← 上一页</button>
+  <span class="muted small" id="audit-page-info">—</span>
+  <button class="btn btn-sm btn-ghost" id="audit-next" type="button">下一页 →</button>
+</div>
+{% endblock %}

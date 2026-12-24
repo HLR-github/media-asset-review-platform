@@ -1,0 +1,20 @@
+# Production overlay: use with
+#   docker compose --env-file deploy/.env.production -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d
+# Only Caddy's 127.0.0.1:8080 port is published; Cloudflare Tunnel (cloudflared)
+# is the sole external entrypoint. DB/Redis/S3 stay on the internal network.
+services:
+  db:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  minio:
+    ports: !reset []
+  api:
+    environment:
+      APP_ENV: production
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+      TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-2}
+  worker:
+    environment:
+      APP_ENV: production
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}

@@ -1,0 +1,12 @@
+F
+=================================== FAILURES ===================================
+_______________ test_review_rejects_stale_version_number _______________
+tests/integration/test_documents_review_flow.py:144: in test_review_rejects_stale_version_number
+    response = client.post("/api/documents/3/review", json={"decision": "APPROVED", "version_no": 99})
+    expect_error(response, 409, "VERSION_MISMATCH")
+E   AssertionError: assert 200 == 409
+--------------------------- Captured log call ---------------------------
+INFO app.api.documents: document review accepted document=3 version_no=99
+=========================== short test summary info ============================
+FAILED tests/integration/test_documents_review_flow.py::test_review_rejects_stale_version_number
+1 failed in 1.71s

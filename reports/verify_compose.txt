@@ -1,0 +1,25 @@
+PASS GET /healthz :: 200
+PASS GET /readyz :: mysql=ok, redis=ok, storage=ok
+PASS GET /metrics contains http_requests_total :: 200
+PASS GET /metrics contains http_request_duration_seconds :: 200
+PASS GET /metrics contains backup_jobs_total :: 200
+PASS login director :: 200
+PASS /api/auth/me director
+PASS login editor :: 200
+PASS /api/auth/me editor
+PASS login photographer :: 200
+PASS /api/auth/me photographer
+PASS login viewer :: 200
+PASS /api/auth/me viewer
+PASS login contributor :: 200
+PASS /api/auth/me contributor
+PASS GET /api/dashboard/summary :: 200
+PASS GET /api/activities :: 200
+PASS GET /api/tasks :: 200
+PASS GET /api/assets :: 200
+PASS GET /api/documents :: 200
+PASS GET /api/review-inbox :: 200
+PASS GET /api/quality/summary :: 200
+PASS GET /api/audit-logs :: 200
+
+23/23 checks passed

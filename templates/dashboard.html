@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="drive-hero">
+  <div class="drive-hero-copy">
+    <p class="drive-kicker">我的文件</p>
+    <h1 id="dash-greeting">我的空间</h1>
+    <p class="drive-hero-sub">{{ current_user.name }}，欢迎回来。这里汇总了你当前可访问的活动、素材与文稿。</p>
+  </div>
+  <div class="page-actions drive-hero-actions">
+    <a class="btn btn-ghost" href="{{ url_for('pages.activities') }}">浏览活动</a>
+    {% if current_user.role in ('director', 'editor', 'photographer') %}
+    <a class="btn btn-primary" href="{{ url_for('pages.assets', upload=1) }}">＋ 上传素材</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="drive-quick-grid" aria-label="快捷访问">
+  <a class="drive-quick drive-quick-blue" href="{{ url_for('pages.activities') }}">
+    <span class="drive-quick-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3.5 7.2A2.2 2.2 0 0 1 5.7 5h4l2 2.2h6.6a2.2 2.2 0 0 1 2.2 2.2v7.4a2.2 2.2 0 0 1-2.2 2.2H5.7a2.2 2.2 0 0 1-2.2-2.2Z"/></svg>
+    </span>
+    <span class="drive-quick-copy"><span class="drive-quick-label">活动</span><strong id="stat-activities">—</strong></span>
+    <span class="drive-quick-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="drive-quick drive-quick-green" href="{{ url_for('pages.assets') }}">
+    <span class="drive-quick-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+    </span>
+    <span class="drive-quick-copy"><span class="drive-quick-label">媒体素材</span><strong id="stat-assets">—</strong></span>
+    <span class="drive-quick-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="drive-quick drive-quick-amber" href="{{ url_for('pages.documents') }}">
+    <span class="drive-quick-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></svg>
+    </span>
+    <span class="drive-quick-copy"><span class="drive-quick-label">文稿</span><strong id="stat-documents">—</strong></span>
+    <span class="drive-quick-arrow" aria-hidden="true">→</span>
+  </a>
+  {% if current_user.role in ('director', 'editor') %}
+  <a class="drive-quick drive-quick-rose" href="{{ url_for('pages.review_inbox') }}">
+    <span class="drive-quick-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="m8 12 3 3 5-6"/></svg>
+    </span>
+    <span class="drive-quick-copy"><span class="drive-quick-label">待审核</span><strong id="stat-pending">—</strong></span>
+    <span class="drive-quick-arrow" aria-hidden="true">→</span>
+  </a>
+  {% else %}
+  <a class="drive-quick drive-quick-rose" href="{{ url_for('pages.tasks') }}">
+    <span class="drive-quick-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+    </span>
+    <span class="drive-quick-copy"><span class="drive-quick-label">待我处理</span><strong id="stat-pending">—</strong></span>
+    <span class="drive-quick-arrow" aria-hidden="true">→</span>
+  </a>
+  {% endif %}
+</section>
+
+<div class="drive-columns">
+  <section class="drive-panel drive-files-panel">
+    <header class="drive-panel-head">
+      <div class="drive-panel-title">
+        <h2>最近文件</h2>
+        <p>素材、文稿与活动，按最近更新排序</p>
+      </div>
+      <div class="drive-filter-tabs" role="group" aria-label="筛选最近文件">
+        <button class="is-active" type="button" data-drive-filter="all">全部</button>
+        <button type="button" data-drive-filter="asset">素材</button>
+        <button type="button" data-drive-filter="document">文稿</button>
+        <button type="button" data-drive-filter="activity">活动</button>
+      </div>
+    </header>
+    <div class="drive-file-labels" aria-hidden="true">
+      <span>名称</span><span>所属 / 类型</span><span>状态</span><span>更新时间</span>
+    </div>
+    <div id="dash-recent-files" class="drive-file-list" aria-live="polite"><div class="empty small">正在加载内容…</div></div>
+  </section>
+
+  <aside class="drive-side" aria-label="工作概况">
+    <section class="drive-panel drive-tasks-panel">
+      <header class="drive-panel-head">
+        <div class="drive-panel-title">
+          <h2>我的任务</h2>
+          <p>共 <span id="stat-my-tasks">—</span> 项，未完成 <span id="stat-my-tasks-open">—</span> 项</p>
+        </div>
+        <a class="drive-more-link" href="{{ url_for('pages.tasks') }}">全部 →</a>
+      </header>
+      <div id="dash-my-tasks" class="drive-task-list"><div class="empty small">正在加载…</div></div>
+    </section>
+
+    <section class="drive-panel drive-status-panel">
+      <header class="drive-panel-head">
+        <div class="drive-panel-title">
+          <h2>空间概览</h2>
+          <p>当前可见内容的流转状态</p>
+        </div>
+      </header>
+      <div class="drive-status-block">
+        <div class="drive-status-head"><span>媒体素材</span><small id="asset-status-total">—</small></div>
+        <div class="stack-bar" id="dash-asset-status"></div>
+      </div>
+      <div class="drive-status-block">
+        <div class="drive-status-head"><span>文稿</span><small id="doc-status-total">—</small></div>
+        <div class="stack-bar" id="dash-doc-status"></div>
+      </div>
+      <div class="drive-backup-line">
+        <span>备份异常素材</span>
+        <strong id="stat-backup-failed">—</strong>
+        {% if current_user.role in ('director', 'editor') %}
+        <a href="{{ url_for('pages.backup') }}">查看备份 →</a>
+        {% endif %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

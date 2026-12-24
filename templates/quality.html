@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Quality Board</p>
+    <h1>质量看板</h1>
+    <p class="muted">查看备份成功率、版本完整性、重复校验与待审核积压等 P1 质量指标。</p>
+  </div>
+  <div class="page-actions">
+    <button class="btn btn-ghost" id="quality-refresh" type="button">刷新</button>
+    <a class="btn btn-ghost" href="{{ url_for('pages.backup') }}">备份中心</a>
+  </div>
+</section>
+
+<div class="stat-grid" id="quality-kpis"><div class="empty small">正在加载质量指标…</div></div>
+<section class="card">
+  <div class="card-head"><div><h2>健康检查</h2><p class="muted small">系统自动计算的 P1 基础质量指标</p></div></div>
+  <div id="quality-checks"><div class="empty small">正在加载检查项…</div></div>
+</section>
+{% if current_user.role == 'director' %}
+<section class="card" id="quality-agent-card">
+  <div class="card-head">
+    <div>
+      <h2>质量巡检 Agent · 最近报告</h2>
+      <p class="muted small">离线规则基线；只输出候选根因与修复建议，必须人工复核，不会修改代码或数据。</p>
+    </div>
+    <span class="badge" id="qa-verdict">正在读取…</span>
+  </div>
+  <div id="quality-agent-report"><div class="empty small">正在读取最近一次报告…</div></div>
+  <p class="muted small" id="qa-evaluation"></p>
+</section>
+{% endif %}
+<section class="card">
+  <div class="card-head"><h2>指标说明</h2></div>
+  <div class="quality-notes muted small">
+    <p>备份成功率 = 成功备份任务数 / 全部备份任务数。素材备份覆盖按素材当前状态统计，失败素材会在此预警。</p>
+    <p>重复校验分组仅供参考：相同文件可能被有意上传到不同的活动。<code>assets_without_version</code> 应始终为 0。</p>
+  </div>
+</section>
+{% endblock %}

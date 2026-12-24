@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quality-agent-report.schema.json",
+  "title": "Quality Agent analysis report (P2)",
+  "type": "object",
+  "required": [
+    "schema_version", "case_id", "provider", "generated_at", "failure_type",
+    "summary", "root_cause", "evidence", "suggested_fix", "confidence",
+    "needs_human_review", "diagnosis", "trace"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "case_id": {"type": "string", "minLength": 1},
+    "provider": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "minLength": 1},
+    "failure_type": {
+      "enum": [
+        "cache_stale", "permission_bypass", "duplicate_review", "duplicate_upload",
+        "illegal_state_transition", "version_mismatch", "orphan_file", "audit_missing",
+        "test_data_pollution", "environment_error", "unknown"
+      ]
+    },
+    "summary": {"type": "string", "minLength": 1},
+    "root_cause": {"type": "string", "minLength": 1},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "suggested_fix": {"type": "string"},
+    "suggested_checks": {"type": "array", "items": {"type": "string"}},
+    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "needs_human_review": {"type": "boolean"},
+    "diagnosis": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/candidate"}},
+    "trace": {"type": "object"},
+    "validation": {"type": "object"},
+    "rejected_evidence": {"type": "array", "items": {"type": "object"}},
+    "redactions": {"type": "array", "items": {"type": "string"}},
+    "inputs": {"type": "object"}
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["source", "line", "quote"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "line": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["rank", "failure_type", "root_cause", "summary", "confidence", "evidence"],
+      "properties": {
+        "rank": {"type": "integer", "minimum": 1},
+        "failure_type": {
+          "enum": [
+            "cache_stale", "permission_bypass", "duplicate_review", "duplicate_upload",
+            "illegal_state_transition", "version_mismatch", "orphan_file", "audit_missing",
+            "test_data_pollution", "environment_error", "unknown"
+          ]
+        },
+        "root_cause": {"type": "string"},
+        "summary": {"type": "string"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "suggested_fix": {"type": "string"}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

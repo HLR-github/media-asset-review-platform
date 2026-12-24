@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Users & Roles</p>
+    <h1>用户管理</h1>
+    <p class="muted">管理导演、编辑、摄影/摄像、审阅与记者/通讯员的账号。停用后该账号会立即失去访问能力。</p>
+  </div>
+  <div class="page-actions"><button class="btn btn-primary" id="new-user-btn" type="button">＋ 新建用户</button></div>
+</section>
+
+<div class="filter-bar">
+  <div class="search-input">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="users-search" type="search" placeholder="搜索姓名或邮箱…">
+  </div>
+  <select id="users-role-filter" aria-label="按角色筛选">
+    <option value="">全部角色</option>
+    <option value="director">总导演</option>
+    <option value="editor">编辑</option>
+    <option value="photographer">摄影/摄像</option>
+    <option value="viewer">审阅</option>
+    <option value="contributor">记者/通讯员</option>
+  </select>
+  <label class="check-inline"><input id="users-include-inactive" type="checkbox"> 包含已停用用户</label>
+  <span class="filter-count" id="users-count">—</span>
+</div>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead>
+      <tbody id="users-tbody"><tr><td colspan="6"><div class="empty small">正在加载用户…</div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

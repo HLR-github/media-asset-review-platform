@@ -1,0 +1,58 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "samples_per_path": 20,
+  "env": "local single host (OrbStack + Gunicorn 2x4)",
+  "timestamp": "2026-12-24T11:40:17+0800",
+  "results": {
+    "/healthz": {
+      "requests": 20,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 3.85,
+      "p95_ms": 5.26,
+      "max_ms": 5.75,
+      "mean_ms": 3.92
+    },
+    "/api/dashboard/summary": {
+      "requests": 20,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 8.19,
+      "p95_ms": 10.74,
+      "max_ms": 16.68,
+      "mean_ms": 8.53
+    },
+    "/api/assets?page=1&per_page=20": {
+      "requests": 20,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 5.22,
+      "p95_ms": 6.98,
+      "max_ms": 7.55,
+      "mean_ms": 5.49
+    },
+    "/api/activities": {
+      "requests": 20,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 4.37,
+      "p95_ms": 5.41,
+      "max_ms": 6.26,
+      "mean_ms": 4.45
+    },
+    "/api/documents": {
+      "requests": 20,
+      "statuses": [
+        200
+      ],
+      "p50_ms": 5.97,
+      "p95_ms": 8.06,
+      "max_ms": 8.84,
+      "mean_ms": 6.15
+    }
+  }
+}

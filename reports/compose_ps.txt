@@ -1,0 +1,7 @@
+NAME                          IMAGE                      COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+media-asset-review-api-1      media-asset-review:local   "/bin/sh -c 'flask -…"   api       2 minutes ago   Up 2 minutes (healthy)   8000/tcp
+media-asset-review-db-1       mysql:8.0                  "docker-entrypoint.s…"   db        2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:3306->3306/tcp, 33060/tcp
+media-asset-review-minio-1    rustfs/rustfs:latest       "/etc/rustfs/entrypo…"   minio     2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:9000-9001->9000-9001/tcp
+media-asset-review-redis-1    redis:7-alpine             "docker-entrypoint.s…"   redis     2 minutes ago   Up 2 minutes (healthy)   127.0.0.1:6379->6379/tcp
+media-asset-review-web-1      caddy:2-alpine             "caddy run --config …"   web       2 minutes ago   Up About a minute        80/tcp, 443/tcp, 2019/tcp, 443/udp, 127.0.0.1:8080->8080/tcp
+media-asset-review-worker-1   media-asset-review:local   "python -m app.worker"   worker    2 minutes ago   Up About a minute        8000/tcp

@@ -1,0 +1,14 @@
+﻿case_id,split,source,expected_failure_type,predicted_failure_type,top1_hit,top3_hit,confidence,evidence_valid,evidence_total,evidence_valid_rate,elapsed_ms,needs_human_review,schema_ok
+fault_cache_stale,dev,real_fault_injection_replay,cache_stale,cache_stale,True,True,0.98,4,4,1.0,3.74,True,True
+fault_duplicate_review,dev,real_fault_injection_replay,duplicate_review,duplicate_review,True,True,0.84,3,3,1.0,3.43,True,True
+fault_permission_bypass,dev,real_fault_injection_replay,permission_bypass,permission_bypass,True,True,0.76,3,3,1.0,2.27,True,True
+fault_duplicate_upload,dev,real_fault_injection_replay,duplicate_upload,duplicate_upload,True,True,0.8,2,2,1.0,1.36,True,True
+fault_illegal_state_transition,dev,real_fault_injection_replay,illegal_state_transition,illegal_state_transition,True,True,0.76,3,3,1.0,2.09,True,True
+fault_version_mismatch,dev,real_fault_injection_replay,version_mismatch,version_mismatch,True,True,0.98,2,2,1.0,2.51,True,True
+fault_orphan_file,dev,real_fault_injection_replay,orphan_file,orphan_file,True,True,0.64,3,3,1.0,1.27,True,True
+fault_audit_missing,dev,real_fault_injection_replay,audit_missing,audit_missing,True,True,0.68,3,3,1.0,1.07,True,True
+holdout_permission_bypass,holdout,synthetic_holdout,permission_bypass,permission_bypass,True,True,0.76,3,3,1.0,1.21,True,True
+holdout_version_mismatch,holdout,synthetic_holdout,version_mismatch,version_mismatch,True,True,0.98,2,2,1.0,2.03,True,True
+holdout_environment_error,holdout,synthetic_holdout,environment_error,environment_error,True,True,0.76,2,2,1.0,0.79,True,True
+holdout_test_data_pollution,holdout,synthetic_holdout,test_data_pollution,test_data_pollution,True,True,0.68,2,2,1.0,0.74,True,True
+holdout_unknown,holdout,synthetic_holdout,unknown,unknown,True,True,0.2,1,1,1.0,1.0,True,True

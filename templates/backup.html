@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Backup Center</p>
+    <h1>备份中心</h1>
+    <p class="muted">每条素材版本都会生成一个备份任务。失败任务可查看原因并由导演手动重试；归档要求当前版本的备份成功。</p>
+  </div>
+  <div class="page-actions"><button class="btn btn-ghost" id="backup-refresh" type="button">刷新</button></div>
+</section>
+
+<div class="stat-grid" id="backup-summary-cards">
+  <div class="stat-card"><span class="stat-label">全部任务</span><strong class="stat-value" data-backup-stat="total">—</strong></div>
+  <div class="stat-card"><span class="stat-label">待处理</span><strong class="stat-value" data-backup-stat="PENDING">—</strong></div>
+  <div class="stat-card"><span class="stat-label">运行中</span><strong class="stat-value" data-backup-stat="RUNNING">—</strong></div>
+  <div class="stat-card"><span class="stat-label">成功</span><strong class="stat-value" data-backup-stat="SUCCESS">—</strong></div>
+  <div class="stat-card stat-danger"><span class="stat-label">失败</span><strong class="stat-value" data-backup-stat="FAILED">—</strong></div>
+</div>
+
+<div class="filter-bar">
+  <select id="backup-status-filter" aria-label="按备份状态筛选">
+    <option value="">全部状态</option>
+    <option value="PENDING">待处理</option>
+    <option value="RUNNING">运行中</option>
+    <option value="SUCCESS">成功</option>
+    <option value="FAILED">失败</option>
+  </select>
+  <span class="filter-count" id="backup-count">—</span>
+  <a class="btn btn-sm btn-ghost" href="{{ url_for('pages.quality') }}">查看质量看板</a>
+</div>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>任务</th><th>素材 / 版本</th><th>状态</th><th>尝试次数</th><th>失败原因</th><th>更新时间</th><th></th></tr></thead>
+      <tbody id="backup-jobs-body"><tr><td colspan="7"><div class="empty small">正在加载备份任务…</div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+<div class="pagination-bar">
+  <button class="btn btn-sm btn-ghost" id="backup-prev" type="button">← 上一页</button>
+  <span class="muted small" id="backup-page-info">—</span>
+  <button class="btn btn-sm btn-ghost" id="backup-next" type="button">下一页 →</button>
+</div>
+{% endblock %}

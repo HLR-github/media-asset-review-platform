@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('pages.documents') }}">文稿</a><span>/</span><span id="doc-crumb-title">{{ document.title }}</span></div>
+<section class="page-head detail-head">
+  <div>
+    <div class="title-line"><h1 id="doc-title">{{ document.title }}</h1><span id="doc-status-badge"></span></div>
+    <div class="meta-line" id="doc-meta"><span class="muted">正在加载文稿…</span></div>
+  </div>
+  <div class="page-actions" id="doc-actions"></div>
+</section>
+
+<div id="doc-conflict" class="banner banner-warning" hidden role="alert"></div>
+
+<div class="doc-layout">
+  <section class="card doc-main-card">
+    <div class="doc-tabs" role="tablist" aria-label="文稿面板">
+      <button class="doc-tab active" type="button" data-doc-tab="content">正文</button>
+      <button class="doc-tab" type="button" data-doc-tab="versions">版本历史</button>
+      <button class="doc-tab" type="button" data-doc-tab="change-requests">变更请求 <span class="tab-count" id="doc-cr-count"></span></button>
+      <button class="doc-tab" type="button" data-doc-tab="reviews">审核记录</button>
+      <button class="doc-tab" type="button" data-doc-tab="collaborators">协作者</button>
+    </div>
+
+    <div class="doc-pane active" id="doc-pane-content">
+      <div class="editor-meta">
+        <label class="field-inline">
+          <span>标题</span>
+          <input id="doc-title-input" type="text" maxlength="200" autocomplete="off">
+        </label>
+        <label class="field-inline">
+          <span>变更说明</span>
+          <input id="doc-change-summary" type="text" maxlength="500" placeholder="例如：补充导语与采访引语；无改动时留空">
+        </label>
+      </div>
+      <label class="sr-only" for="doc-content-input">正文</label>
+      <textarea id="doc-content-input" class="doc-editor" spellcheck="false" placeholder="开始写作…"></textarea>
+      <div class="editor-foot">
+        <div class="editor-status" id="doc-editor-status"></div>
+        <div class="row gap-10">
+          <button class="btn btn-primary" id="doc-save-btn" type="button">保存草稿</button>
+          <button class="btn btn-ghost" id="doc-submit-btn" type="button">提交审核</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-pane" id="doc-pane-versions">
+      <div class="section-sub">
+        <div><h3>版本历史</h3><p class="muted small">选择两个版本查看差异。</p></div>
+        <form id="diff-form" class="diff-form">
+          <select id="diff-from" aria-label="对比基准版本"></select>
+          <span class="muted">→</span>
+          <select id="diff-to" aria-label="对比目标版本"></select>
+          <button class="btn btn-sm btn-ghost" type="submit">查看差异</button>
+        </form>
+      </div>
+      <pre id="diff-output" class="diff-output" hidden></pre>
+      <div id="doc-versions"><div class="empty small">正在加载版本…</div></div>
+    </div>
+
+    <div class="doc-pane" id="doc-pane-change-requests">
+      <div class="section-sub">
+        <div><h3>变更请求</h3><p class="muted small">送审后如需修改，可基于某一版本提出变更建议；稿件回到草稿后由所有者或导演决定是否采纳。</p></div>
+      </div>
+      <div id="doc-change-requests"><div class="empty small">正在加载…</div></div>
+      <div class="cr-create" id="cr-create-wrap">
+        <button class="btn btn-ghost" id="new-cr-toggle" type="button">＋ 提出变更请求</button>
+        <form id="change-request-form" class="cr-form" hidden>
+          <div class="field"><label for="cr-summary">变更说明</label><input id="cr-summary" type="text" maxlength="500" required placeholder="简要说明希望修改什么"></div>
+          <div class="field"><label for="cr-proposed">建议正文</label><textarea id="cr-proposed" class="doc-editor small" spellcheck="false"></textarea></div>
+          <div class="row gap-10"><button class="btn btn-primary" type="submit">提交变更请求</button><button class="btn btn-ghost" id="cr-cancel-btn" type="button">取消</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="doc-pane" id="doc-pane-reviews">
+      <h3>审核记录</h3>
+      <div id="doc-reviews"><div class="empty small">正在加载…</div></div>
+    </div>
+
+    <div class="doc-pane" id="doc-pane-collaborators">
+      <div class="section-sub"><div><h3>协作者</h3><p class="muted small">编辑或记者/通讯员可被添加为协作者。协作者只能看到被分配的推送稿。</p></div></div>
+      <div id="doc-collaborators"><div class="empty small">正在加载…</div></div>
+      <form id="collaborator-form" class="inline-form" hidden>
+        <input id="collab-email" type="email" required placeholder="协作者邮箱，例如 contributor@demo.local">
+        <select id="collab-role" aria-label="协作角色">
+          <option value="CONTRIBUTOR">记者/通讯员协作</option>
+          <option value="EDITOR">编辑协作</option>
+        </select>
+        <button class="btn btn-ghost" type="submit">添加协作者</button>
+      </form>
+    </div>
+  </section>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-head"><h2>文稿信息</h2></div>
+      <div id="doc-side-info" class="side-info"><div class="empty small">正在加载…</div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>当前版本摘要</h2></div>
+      <div id="doc-version-summary" class="side-info"><div class="empty small">正在加载…</div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>操作提示</h2></div>
+      <p class="muted small" id="doc-help-text">正在加载…</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

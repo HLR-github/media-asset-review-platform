@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Activities</p>
+    <h1>活动</h1>
+    <p class="muted">围绕选题与报道周期组织素材、文稿和任务。</p>
+  </div>
+  {% if current_user.role == 'director' %}
+  <div class="page-actions"><button class="btn btn-primary" id="new-activity-btn" type="button">＋ 新建活动</button></div>
+  {% endif %}
+</section>
+
+<div class="filter-bar">
+  <div class="search-input">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="activity-search" type="search" placeholder="搜索活动标题、描述、分类…">
+  </div>
+  <select id="activity-status-filter" aria-label="按状态筛选">
+    <option value="">全部状态</option>
+    <option value="OPEN">进行中</option>
+    <option value="CLOSED">已关闭</option>
+  </select>
+  <span class="filter-count" id="activity-count">{{ activities|length }} 个活动</span>
+</div>
+
+{% if activities %}
+<div class="activity-grid" id="activity-grid">
+  {% for a in activities %}
+  <article class="activity-card" data-status="{{ a.status }}" data-search="{{ (a.title ~ ' ' ~ (a.description or '') ~ ' ' ~ (a.term or '') ~ ' ' ~ (a.category or '') ~ ' ' ~ (a.owner.name if a.owner else ''))|lower }}">
+    <a class="card-link-cover" href="{{ url_for('pages.activity_detail', activity_id=a.id) }}" aria-label="打开活动 {{ a.title }}"></a>
+    <div class="activity-card-top">
+      <span class="badge badge-{{ a.status|lower }}">{{ status_label(a.status) }}</span>
+      <span class="muted small">{{ local_dt(a.created_at, '%Y-%m-%d') }}</span>
+    </div>
+    <h2>{{ a.title }}</h2>
+    <p class="clamp-2 muted">{{ a.description or '暂无活动描述' }}</p>
+    <div class="tag-row">
+      {% if a.category %}<span class="chip">{{ a.category }}</span>{% endif %}
+      {% if a.term %}<span class="chip chip-soft">{{ a.term }}</span>{% endif %}
+    </div>
+    <div class="activity-card-foot">
+      <span class="owner-line"><span class="avatar xs">{{ a.owner.name[:1] if a.owner else '—' }}</span>{{ a.owner.name if a.owner else '未指定' }}</span>
+      <span class="muted small">截止 {{ local_dt(a.deadline_at, '%m-%d') if a.deadline_at else '未设置' }}</span>
+      <span class="arrow-link">查看 →</span>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="empty" id="activity-empty" hidden>
+  <div class="empty-icon">⌕</div>
+  <h3>没有匹配的活动</h3>
+  <p class="muted">换一个关键词或筛选条件试试。</p>
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty-icon">活</div>
+  <h3>还没有可访问的活动</h3>
+  <p class="muted">{% if current_user.role == 'director' %}创建第一个活动，把选题、素材和文稿组织起来。{% else %}请等待导演创建活动或分配协作任务。{% endif %}</p>
+</div>
+{% endif %}
+{% endblock %}

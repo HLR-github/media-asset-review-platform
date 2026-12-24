@@ -1,0 +1,160 @@
+ Image media-asset-review:local Building 
+ Image media-asset-review:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.10kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 662B done
+#2 DONE 0.0s
+
+#3 [api internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [api internal] load .dockerignore
+#4 transferring context: 146B done
+#4 DONE 0.0s
+
+#5 [worker 1/7] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#5 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 0.0s done
+#5 DONE 0.0s
+
+#6 [worker internal] load build context
+#6 transferring context: 171.06kB 0.0s done
+#6 DONE 0.0s
+
+#7 [api 2/7] WORKDIR /app
+#7 CACHED
+
+#8 [api 3/7] RUN groupadd --system app && useradd --system --gid app --home /app app
+#8 CACHED
+
+#9 [api 4/7] COPY requirements.txt requirements-dev.txt ./
+#9 CACHED
+
+#10 [api 5/7] RUN pip install --no-cache-dir -r requirements-dev.txt
+#10 CACHED
+
+#11 [api 6/7] COPY . .
+#11 ...
+
+#8 [worker 3/7] RUN groupadd --system app && useradd --system --gid app --home /app app
+#8 CACHED
+
+#9 [worker 4/7] COPY requirements.txt requirements-dev.txt ./
+#9 CACHED
+
+#7 [worker 2/7] WORKDIR /app
+#7 CACHED
+
+#10 [worker 5/7] RUN pip install --no-cache-dir -r requirements-dev.txt
+#10 CACHED
+
+#11 [api 6/7] COPY . .
+#11 DONE 0.1s
+
+#12 [worker 7/7] RUN mkdir -p /app/var/app /app/reports && chown -R app:app /app
+#12 DONE 0.1s
+
+#13 [api] exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:c7d22ee078edf7d17cd151e30047caeb54cb3bb716cab28c83e715ba1693f6cd
+#13 exporting manifest sha256:c7d22ee078edf7d17cd151e30047caeb54cb3bb716cab28c83e715ba1693f6cd done
+#13 exporting config sha256:eaedea8850637ea56a577d59d45da7a0e6eb872ed867d1d09e4d81e4a17d2dac 0.0s done
+#13 exporting attestation manifest sha256:7b91e4aa30d144da64cb04cde08ca07ed45a03d578aaea989cd99d81d25b71b0 0.0s done
+#13 exporting manifest list sha256:eec099bd86133b32fa12538da0f37f107c9fdcf0f3df60f39239de5ddb4390ff 0.0s done
+#13 naming to docker.io/library/media-asset-review:local 0.0s done
+#13 unpacking to docker.io/library/media-asset-review:local 0.1s done
+#13 DONE 0.3s
+
+#14 [worker] exporting to image
+#14 exporting layers 0.1s done
+#14 exporting manifest sha256:ca61428539332d587152879cedd9890cb0a1b4c10c3d77752a6be828dc245b86 0.0s done
+#14 exporting config sha256:c77c849daa5b351e6a7a9f205fe39b570b60a329e76f80ce670880131b1edf38 0.0s done
+#14 exporting attestation manifest sha256:67a234dbc6d30d7b570a242164d40a2bfc9aec010cf96d1708a7b7486a46c123 0.0s done
+#14 exporting manifest list sha256:b5c34783e2abd4b4d1ca414fe90a437bf7204382929ac9a4db431afe38b27752 0.0s done
+#14 naming to docker.io/library/media-asset-review:local done
+#14 unpacking to docker.io/library/media-asset-review:local 0.1s done
+#14 DONE 0.3s
+
+#15 [api] resolving provenance for metadata file
+#15 DONE 0.0s
+
+#16 [worker] resolving provenance for metadata file
+#16 DONE 0.0s
+ Image media-asset-review:local Built 
+ Image media-asset-review:local Built 
+ Network media-asset-review_default Creating 
+ Network media-asset-review_default Creating 
+ Volume media-asset-review_minio_data Creating 
+ Volume media-asset-review_minio_data Creating 
+ Volume media-asset-review_redis_data Creating 
+ Volume media-asset-review_redis_data Creating 
+ Volume media-asset-review_caddy_data Creating 
+ Volume media-asset-review_caddy_data Creating 
+ Volume media-asset-review_mysql_data Creating 
+ Volume media-asset-review_mysql_data Creating 
+ Volume media-asset-review_app_reports Creating 
+ Volume media-asset-review_app_reports Creating 
+ Volume media-asset-review_minio_data Created 
+ Volume media-asset-review_minio_data Created 
+ Volume media-asset-review_app_reports Created 
+ Volume media-asset-review_app_reports Created 
+ Volume media-asset-review_mysql_data Created 
+ Volume media-asset-review_mysql_data Created 
+ Volume media-asset-review_caddy_data Created 
+ Volume media-asset-review_caddy_data Created 
+ Volume media-asset-review_redis_data Created 
+ Volume media-asset-review_redis_data Created 
+ Network media-asset-review_default Created 
+ Network media-asset-review_default Created 
+ Container media-asset-review-minio-1 Creating 
+ Container media-asset-review-db-1 Creating 
+ Container media-asset-review-redis-1 Creating 
+ Container media-asset-review-minio-1 Created 
+ Container media-asset-review-minio-init-1 Creating 
+ Container media-asset-review-db-1 Created 
+ Container media-asset-review-redis-1 Created 
+ Container media-asset-review-minio-init-1 Created 
+ Container media-asset-review-api-1 Creating 
+ Container media-asset-review-api-1 Created 
+ Container media-asset-review-worker-1 Creating 
+ Container media-asset-review-web-1 Creating 
+ Container media-asset-review-worker-1 Created 
+ Container media-asset-review-web-1 Created 
+ Container media-asset-review-db-1 Starting 
+ Container media-asset-review-minio-1 Starting 
+ Container media-asset-review-redis-1 Starting 
+ Container media-asset-review-minio-1 Started 
+ Container media-asset-review-minio-1 Waiting 
+ Container media-asset-review-db-1 Started 
+ Container media-asset-review-redis-1 Started 
+ Container media-asset-review-minio-1 Healthy 
+ Container media-asset-review-minio-init-1 Starting 
+ Container media-asset-review-minio-init-1 Started 
+ Container media-asset-review-minio-1 Waiting 
+ Container media-asset-review-minio-init-1 Waiting 
+ Container media-asset-review-db-1 Waiting 
+ Container media-asset-review-redis-1 Waiting 
+ Container media-asset-review-minio-1 Healthy 
+ Container media-asset-review-minio-init-1 Exited 
+ Container media-asset-review-redis-1 Healthy 
+ Container media-asset-review-db-1 Healthy 
+ Container media-asset-review-api-1 Starting 
+ Container media-asset-review-api-1 Started 
+ Container media-asset-review-api-1 Waiting 
+ Container media-asset-review-db-1 Waiting 
+ Container media-asset-review-redis-1 Waiting 
+ Container media-asset-review-minio-1 Waiting 
+ Container media-asset-review-minio-init-1 Waiting 
+ Container media-asset-review-api-1 Waiting 
+ Container media-asset-review-db-1 Healthy 
+ Container media-asset-review-minio-init-1 Exited 
+ Container media-asset-review-minio-1 Healthy 
+ Container media-asset-review-redis-1 Healthy 
+ Container media-asset-review-api-1 Healthy 
+ Container media-asset-review-web-1 Starting 
+ Container media-asset-review-api-1 Healthy 
+ Container media-asset-review-worker-1 Starting 
+ Container media-asset-review-web-1 Started 
+ Container media-asset-review-worker-1 Started 

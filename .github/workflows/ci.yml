@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: testing
+      SECRET_KEY: ci-only-not-a-production-secret
+      TEST_DATABASE_URL: mysql+pymysql://root:root-ci@127.0.0.1:3306/media_review_test?charset=utf8mb4
+      DATABASE_URL: mysql+pymysql://root:root-ci@127.0.0.1:3306/media_review_test?charset=utf8mb4
+      REDIS_URL: redis://127.0.0.1:6379/15
+      TEST_REDIS_URL: redis://127.0.0.1:6379/15
+      MINIO_ENDPOINT: 127.0.0.1:9000
+      MINIO_ACCESS_KEY: mediaadmin
+      MINIO_SECRET_KEY: mediaadmin-secret
+      TEST_PRIMARY_BUCKET: media-primary-test
+      TEST_BACKUP_BUCKET: media-backup-test
+      METRICS_TOKEN: ci-metrics-token
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start MySQL, Redis and MinIO
+        run: |
+          docker run -d --name mysql -p 3306:3306 \
+            -e MYSQL_ROOT_PASSWORD=root-ci -e MYSQL_DATABASE=media_review_test \
+            mysql:8.0 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+          docker run -d --name redis -p 6379:6379 redis:7-alpine
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=mediaadmin -e MINIO_ROOT_PASSWORD=mediaadmin-secret \
+            minio/minio:latest server /data
+          for i in $(seq 1 90); do
+            if docker exec mysql mysqladmin ping -uroot -proot-ci --silent >/dev/null 2>&1 \
+               && docker exec redis redis-cli ping 2>/dev/null | grep -q PONG \
+               && curl -fsS http://127.0.0.1:9000/minio/health/live >/dev/null 2>&1; then
+              echo "dependencies ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dependency startup timed out"
+          docker ps -a
+          exit 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: python -m ruff check app scripts tests
+
+      - name: Schema migration smoke check
+        run: python -m flask --app wsgi db upgrade
+
+      - name: Tests with coverage gate
+        run: |
+          mkdir -p reports
+          python -m pytest -q --cov=app --cov-report=term-missing \
+            --cov-report=xml:reports/coverage.xml --cov-fail-under=80 2>&1 | tee reports/pytest.txt
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-reports
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Dependency logs on failure
+        if: failure()
+        run: |
+          docker logs mysql --tail 200 || true
+          docker logs redis --tail 100 || true
+          docker logs minio --tail 100 || true

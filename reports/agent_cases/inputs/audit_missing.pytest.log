@@ -1,0 +1,19 @@
+F
+=================================== FAILURES ===================================
+__________________ test_audit_missing_fault_suppresses_audit ___________________
+tests/integration/test_audit_fault_flow.py:14: in test_audit_missing_fault_suppresses_audit
+    assert db.session.scalar(select(func.count()).select_from(AuditLog)) == 1
+E   assert 0 == 1
+E    +  where 0 = scalar(<sqlalchemy.sql.selectable.Select object at 0x10a8b60c0>)
+E    +    where scalar = <sqlalchemy.orm.scoping.scoped_session object at 0x109e5ecf0>.scalar
+E    +      where <sqlalchemy.orm.scoping.scoped_session object at 0x109e5ecf0> = <SQLAlchemy mysql+pymysql://media:***@127.0.0.1:3306/media_review_test?charset=utf8mb4>.session
+E    +    and   <sqlalchemy.sql.selectable.Select object at 0x10a8b60c0> = select_from(AuditLog)
+E    +      where select_from = <sqlalchemy.sql.selectable.Select object at 0x10ae468a0>.select_from
+E    +        where <sqlalchemy.sql.selectable.Select object at 0x10ae468a0> = select(<sqlalchemy.sql.functions.count at 0x10a8b7b00; count>)
+E    +          where <sqlalchemy.sql.functions.count at 0x10a8b7b00; count> = <sqlalchemy.sql.functions._FunctionGenerator object at 0x10ae2c260>()
+E    +            where <sqlalchemy.sql.functions._FunctionGenerator object at 0x10ae2c260> = func.count
+=========================== short test summary info ============================
+FAILED tests/integration/test_audit_fault_flow.py::test_audit_missing_fault_suppresses_audit
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.42s
+

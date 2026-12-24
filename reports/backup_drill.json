@@ -1,0 +1,22 @@
+{
+  "reconcile": {
+    "checked": 1,
+    "requeued": 0,
+    "ok": 1,
+    "csv": "/Volumes/ssd/项目/全媒体系统/media-asset-review-platform/reports/backup_reconciliation.csv"
+  },
+  "processed_jobs": 0,
+  "verified": 1,
+  "assets": 1,
+  "rows": [
+    {
+      "asset_id": 1,
+      "version_no": 1,
+      "primary_sha256": "7f7235627cb6629a4b7e8cc8a983af3595ca3b052c3e44eec9773d3ec0eba633",
+      "backup_sha256": "7f7235627cb6629a4b7e8cc8a983af3595ca3b052c3e44eec9773d3ec0eba633",
+      "size": 142785,
+      "backup_key": "backup/assets/1/v1/7f7235627cb6629a4b7e8cc8-demo.png",
+      "ok": true
+    }
+  ]
+}

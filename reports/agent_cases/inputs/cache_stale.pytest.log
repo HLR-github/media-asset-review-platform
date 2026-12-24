@@ -1,0 +1,17 @@
+F
+=================================== FAILURES ===================================
+______________ test_asset_detail_cache_hit_and_write_invalidation ______________
+tests/integration/test_core_utility_flow.py:380: in test_asset_detail_cache_hit_and_write_invalidation
+    assert redis.exists(asset_cache_key(aid)) == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = exists('asset:detail:1')
+E    +    where exists = <redis.client.Redis(<redis.connection.ConnectionPool(<redis.connection.Connection(host=127.0.0.1,port=6379,db=15)>)>)>.exists
+E    +    and   'asset:detail:1' = asset_cache_key(1)
+------------------------------ Captured log call -------------------------------
+{"time": "2026-12-24T05:22:37.510717+00:00", "level": "WARNING", "logger": "app.cache", "message": "fault injection cache_stale: skipping cache invalidation for asset 1"}
+{"time": "2026-12-24T05:22:37.537408+00:00", "level": "WARNING", "logger": "app.cache", "message": "fault injection cache_stale: skipping cache invalidation for asset 1"}
+=========================== short test summary info ============================
+FAILED tests/integration/test_core_utility_flow.py::test_asset_detail_cache_hit_and_write_invalidation
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.67s
+

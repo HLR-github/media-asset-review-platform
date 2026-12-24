@@ -1,0 +1,52 @@
+groups:
+  - name: media-asset-review
+    rules:
+      - alert: Api5xxRateHigh
+        expr: |
+          (
+            sum(rate(http_requests_total{status=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1e-9)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "媒体审核 API 5xx 错误率超过 5%"
+          description: "5 分钟窗口 5xx 请求占比持续 5 分钟 > 5%，请检查 API 日志。"
+
+      - alert: BackupQueuePending
+        expr: backup_queue_length{status="PENDING"} > 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "备份队列积压"
+          description: "待处理备份任务持续 10 分钟超过 20 个，请检查 worker 与备份存储。"
+
+      - alert: BackupFailuresIncreasing
+        expr: increase(backup_failures_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "出现备份失败"
+          description: "10 分钟内 backup_failures_total 增加；查看备份中心、worker 日志与告警事件。"
+
+      - alert: BackupTerminalFailures
+        expr: increase(backup_jobs_total{outcome="FAILED"}[15m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "备份任务最终失败"
+          description: "15 分钟内出现最终 FAILED 的备份任务；对应素材不会自动满足归档前置条件。"
+
+      - alert: SsePublishFailures
+        expr: increase(event_publish_failures_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SSE 事件发布失败"
+          description: "业务事务已提交但 Redis 发布/事件序列化失败；刷新页面/轮询兜底，检查 Redis 与日志。"

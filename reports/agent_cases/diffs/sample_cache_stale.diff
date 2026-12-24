@@ -1,0 +1,10 @@
+diff --git a/app/cache.py b/app/cache.py
+--- a/app/cache.py
++++ b/app/cache.py
+@@ -35,4 +35,8 @@ def invalidate_asset_cache(asset_id: int) -> None:
++    if has_fault("cache_stale"):
++        logger.warning("fault injection cache_stale: skipping cache invalidation for asset %s", asset_id)
++        return
+     key = asset_cache_key(asset_id)
+     try:
+         redis_client().delete(key)

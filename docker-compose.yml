@@ -1,0 +1,186 @@
+name: media-asset-review
+
+x-app-environment: &app-environment
+  APP_ENV: ${APP_ENV:-development}
+  SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-change-me}
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+  DATABASE_URL: mysql+pymysql://${MYSQL_USER:-media}:${MYSQL_PASSWORD:-media_pass}@db:3306/${MYSQL_DATABASE:-media_review}?charset=utf8mb4
+  REDIS_URL: redis://redis:6379/0
+  MINIO_ENDPOINT: minio:9000
+  MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mediaadmin}
+  MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-mediaadmin-secret}
+  MINIO_BUCKET_PRIMARY: ${MINIO_BUCKET_PRIMARY:-media-primary}
+  MINIO_BUCKET_BACKUP: ${MINIO_BUCKET_BACKUP:-media-backup}
+  MINIO_SECURE: "false"
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+  SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+  SESSION_COOKIE_HTTPONLY: "true"
+  SESSION_COOKIE_SAMESITE: ${SESSION_COOKIE_SAMESITE:-Lax}
+  TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
+  LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+  LOGIN_WINDOW_SECONDS: ${LOGIN_WINDOW_SECONDS:-60}
+  CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-60}
+  SSE_HEARTBEAT_SECONDS: ${SSE_HEARTBEAT_SECONDS:-15}
+  EVENTS_HISTORY_SIZE: ${EVENTS_HISTORY_SIZE:-200}
+  BACKUP_MAX_ATTEMPTS: ${BACKUP_MAX_ATTEMPTS:-4}
+  BACKUP_BACKOFF_BASE_SECONDS: ${BACKUP_BACKOFF_BASE_SECONDS:-2}
+  BACKUP_POLL_INTERVAL_SECONDS: ${BACKUP_POLL_INTERVAL_SECONDS:-1}
+  BACKUP_RECONCILE_INTERVAL_SECONDS: ${BACKUP_RECONCILE_INTERVAL_SECONDS:-86400}
+  FAULT_INJECTION_MODE: ${FAULT_INJECTION_MODE:-}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@12345}
+
+services:
+  db:
+    image: mysql:8.0
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-media_review}
+      MYSQL_USER: ${MYSQL_USER:-media}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-media_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_pass}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./deploy/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 20s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # 对外接口与 MinIO API 兼容。本环境 Docker Hub 的 minio 镜像不可达，
+  # 因此用 RustFS 提供同端口、同 S3 协议的服务（见 README「与原始技术选型的差异」）。
+  minio:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ACCESS_KEY:-mediaadmin}
+      RUSTFS_SECRET_KEY: ${MINIO_SECRET_KEY:-mediaadmin-secret}
+      RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS: "*"
+      RUSTFS_VOLUMES: /data
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    command: ["/data"]
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+    restart: unless-stopped
+
+  # 一次性创建两个私有 bucket，成功后退出；不在请求线程中反复建桶。
+  minio-init:
+    image: rclone/rclone:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        rclone mkdir s3:${MINIO_BUCKET_PRIMARY:-media-primary} &&
+        rclone mkdir s3:${MINIO_BUCKET_BACKUP:-media-backup} &&
+        echo "buckets ready"
+    environment:
+      RCLONE_CONFIG_S3_TYPE: s3
+      RCLONE_CONFIG_S3_PROVIDER: Other
+      RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${MINIO_ACCESS_KEY:-mediaadmin}
+      RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${MINIO_SECRET_KEY:-mediaadmin-secret}
+      RCLONE_CONFIG_S3_ENDPOINT: http://minio:9000
+      RCLONE_CONFIG_S3_FORCE_PATH_STYLE: "true"
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    image: media-asset-review:local
+    environment: *app-environment
+    command:
+      - "/bin/sh"
+      - "-c"
+      - "flask --app wsgi db upgrade && exec gunicorn -c gunicorn.conf.py wsgi:app"
+    expose:
+      - "8000"
+    volumes:
+      - app_reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    image: media-asset-review:local
+    # The image-level HTTP healthcheck targets api:8000; the worker process has
+    # no HTTP server and reports liveness through its job loop/logs.
+    healthcheck:
+      disable: true
+    environment: *app-environment
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - app_reports:/app/reports
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: caddy:2-alpine
+    ports:
+      # 127.0.0.1 = this Mac only (default); 0.0.0.0 = reachable from the LAN.
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:8080:8080"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  redis_data:
+  minio_data:
+  app_reports:
+  caddy_data:

@@ -1,0 +1,11 @@
+{
+  "base_url": "http://127.0.0.1:8080",
+  "document_id": 1,
+  "passed": true,
+  "observed_title_before": "【合成演示】文化节开幕综述",
+  "patch_response_status": 200,
+  "seconds_to_update": 0.751,
+  "observed_title_after": "【合成演示】文化节开幕综述 · 实时同步验证",
+  "restore_status": 200,
+  "browser_errors": []
+}

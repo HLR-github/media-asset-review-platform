@@ -1,0 +1,16 @@
+F
+=================================== FAILURES ===================================
+______________ test_upload_validation_duplicate_version_download _______________
+tests/integration/test_assets_lifecycle_flow.py:23: in test_upload_validation_duplicate_version_download
+    expect_error(denied, 403, "FORBIDDEN")
+tests/conftest.py:229: in _expect
+    assert resp.status_code == status, resp.get_data(as_text=True)
+E   AssertionError: {"asset":{"activity_id":1,"activity_title":"测试活动 A","backup_job":{"asset_id":1,"attempts":0,"completed_at":null,"created_at":"2026-12-24T05:22:42Z","id":1,"max_attempts":4,"next_attempt_at":"2026-12-24T05:22:41Z","remote_key":null,"remote_sha256":null,"status":"PENDING","target":"SECONDARY_MINIO","updated_at":"2026-12-24T05:22:42Z","version_no":1},"backup_status":"PENDING","backup_updated_at":"2026-12-24T05:22:42Z","created_at":"2026-12-24T05:22:42Z","current_version":1,"description":"","id":1,"latest_review":null,"mime":"image/png","original_filename":"测试素材.png","sha256":"cb9ee84a55dfe3cb7c73189dfce37bc0ccb2dd549f8d83093eff135d12614191","size":45,"status":"DRAFT","submitted_version_no":null,"tags":[],"task_id":null,"task_title":null,"title":"测试素材.png","updated_at":"2026-12-24T05:22:42Z","uploader_id":4,"uploader_name":"测试访客","versions":[{"asset_id":1,"content_url":"/api/assets/1/versions/1/content","created_at":"2026-12-24T05:22:42Z","created_by":4,"creator_name":"测试访客","id":1,"mime":"image/png","note":"","original_filename":"测试素材.png","sha256":"cb9ee84a55dfe3cb7c73189dfce37bc0ccb2dd549f8d83093eff135d12614191","size":45,"version_no":1}]},"duplicate":false}
+E     
+E   assert 201 == 403
+E    +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+=========================== short test summary info ============================
+FAILED tests/integration/test_assets_lifecycle_flow.py::test_upload_validation_duplicate_version_download
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.82s
+

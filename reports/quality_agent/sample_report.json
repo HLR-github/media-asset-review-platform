@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "case_id": "fault_cache_stale",
+  "provider": "rule_based",
+  "generated_at": "2026-12-24T05:34:29Z",
+  "needs_human_review": true,
+  "trace": {
+    "strategy": "deterministic profile scoring + repo evidence verification",
+    "rounds": [
+      {
+        "round": 1,
+        "action": "extract_failure_signals",
+        "signal_scores": {
+          "cache_stale": 26,
+          "permission_bypass": 0,
+          "duplicate_review": 0,
+          "duplicate_upload": 0,
+          "illegal_state_transition": 0,
+          "version_mismatch": 0,
+          "orphan_file": 0,
+          "audit_missing": 0,
+          "test_data_pollution": 0,
+          "environment_error": 0
+        },
+        "message": "在截断的 pytest/app 日志与 git diff 上匹配故障画像。"
+      },
+      {
+        "round": 2,
+        "action": "collect_repo_evidence",
+        "candidate": "cache_stale",
+        "message": "只从仓库内被允许的文本文件与输入日志中提取可复核的引用。"
+      },
+      {
+        "round": 3,
+        "action": "verify_and_finalize",
+        "message": "顶层证据与候选证据将交由 schema.finalize_report 再读文件/行号二次校验。"
+      },
+      {
+        "round": 4,
+        "action": "finalize_report",
+        "message": "独立复核引用：重读 source 文件与行号，确认 quote 后保留；无可复核证据则降级 unknown。"
+      }
+    ],
+    "tool_calls": [
+      {
+        "tool": "read_pytest_log",
+        "args": {
+          "path": "reports/agent_cases/inputs/cache_stale.pytest.log"
+        }
+      },
+      {
+        "tool": "read_git_diff",
+        "args": {
+          "path": "reports/agent_cases/diffs/sample_cache_stale.diff"
+        }
+      },
+      {
+        "tool": "search_repo",
+        "args": {
+          "path": "app/cache.py",
+          "needle": "has_fault(\"cache_stale\")"
+        }
+      },
+      {
+        "tool": "search_repo",
+        "args": {
+          "path": "app/api/assets.py",
+          "needle": "invalidate_asset_cache(asset.id)"
+        }
+      }
+    ],
+    "context": {
+      "pytest_log": {
+        "path": "reports/agent_cases/inputs/cache_stale.pytest.log",
+        "chars": 1307
+      },
+      "git_diff": {
+        "path": "reports/agent_cases/diffs/sample_cache_stale.diff",
+        "chars": 388
+      },
+      "app_log": null,
+      "test_summary": null,
+      "fault_mode_hint": null,
+      "context_caps": {
+        "pytest_chars": 180000,
+        "git_diff_chars": 80000,
+        "app_log_chars": 60000,
+        "test_summary_chars": 40000,
+        "evidence_items": 4
+      }
+    },
+    "elapsed_ms": 2.4,
+    "validation": {
+      "validator": "app.quality_agent.schema.finalize_report",
+      "schema_valid": true,
+      "evidence_rechecked": true,
+      "actions_taken": []
+    },
+    "elapsed_ms_analysis": 3.74
+  },
+  "inputs": {
+    "pytest_log": {
+      "path": "reports/agent_cases/inputs/cache_stale.pytest.log",
+      "chars": 1307
+    },
+    "git_diff": {
+      "path": "reports/agent_cases/diffs/sample_cache_stale.diff",
+      "chars": 388
+    },
+    "app_log": null,
+    "test_summary": null,
+    "fault_mode_hint": null,
+    "context_caps": {
+      "pytest_chars": 180000,
+      "git_diff_chars": 80000,
+      "app_log_chars": 60000,
+      "test_summary_chars": 40000,
+      "evidence_items": 4
+    }
+  },
+  "redactions": [],
+  "failure_type": "cache_stale",
+  "summary": "失败断言显示写入后缓存键仍然存在（exists==1），并且资产详情 GET 仍命中旧 Redis 缓存，符合写后缓存未失效。",
+  "root_cause": "审核/编辑/上传新版本提交成功后遗漏了 invalidate_asset_cache，Redis 中 asset:detail:{id} 仍返回旧值。",
+  "evidence": [
+    {
+      "source": "reports/agent_cases/inputs/cache_stale.pytest.log",
+      "line": 5,
+      "quote": "assert redis.exists(asset_cache_key(aid)) == 0"
+    },
+    {
+      "source": "reports/agent_cases/diffs/sample_cache_stale.diff",
+      "line": 6,
+      "quote": "+        logger.warning(\"fault injection cache_stale: skipping cache invalidation for asset %s\", asset_id)"
+    },
+    {
+      "source": "app/cache.py",
+      "line": 38,
+      "quote": "if has_fault(\"cache_stale\"):"
+    },
+    {
+      "source": "app/api/assets.py",
+      "line": 260,
+      "quote": "invalidate_asset_cache(asset.id)"
+    }
+  ],
+  "suggested_fix": "在审核、编辑元数据、上传新版本、发布与归档的事务提交后调用 invalidate_asset_cache(asset.id)，并确保删除发生在 commit 之后。",
+  "suggested_checks": [
+    "重新执行审核通过后，GET /api/assets/<id> 立即返回新 status；Redis 中 asset:detail:<id> 已被删除",
+    "检查 asset 所有写路径（编辑、上传版本、审核、发布、归档、修订）是否都调用 invalidate_asset_cache",
+    "若使用 CACHE_TTL，确认 60 秒 TTL 内的旧数据不会让审核页误解状态"
+  ],
+  "confidence": 0.98,
+  "diagnosis": [
+    {
+      "rank": 1,
+      "failure_type": "cache_stale",
+      "title": "写后缓存没有失效",
+      "root_cause": "审核/编辑/上传新版本提交成功后遗漏了 invalidate_asset_cache，Redis 中 asset:detail:{id} 仍返回旧值。",
+      "summary": "失败断言显示写入后缓存键仍然存在（exists==1），并且资产详情 GET 仍命中旧 Redis 缓存，符合写后缓存未失效。",
+      "confidence": 0.98,
+      "evidence": [
+        {
+          "source": "reports/agent_cases/inputs/cache_stale.pytest.log",
+          "line": 5,
+          "quote": "assert redis.exists(asset_cache_key(aid)) == 0"
+        },
+        {
+          "source": "reports/agent_cases/diffs/sample_cache_stale.diff",
+          "line": 6,
+          "quote": "+        logger.warning(\"fault injection cache_stale: skipping cache invalidation for asset %s\", asset_id)"
+        },
+        {
+          "source": "app/cache.py",
+          "line": 38,
+          "quote": "if has_fault(\"cache_stale\"):"
+        },
+        {
+          "source": "app/api/assets.py",
+          "line": 260,
+          "quote": "invalidate_asset_cache(asset.id)"
+        }
+      ],
+      "suggested_fix": "在审核、编辑元数据、上传新版本、发布与归档的事务提交后调用 invalidate_asset_cache(asset.id)，并确保删除发生在 commit 之后。",
+      "suggested_checks": [
+        "重新执行审核通过后，GET /api/assets/<id> 立即返回新 status；Redis 中 asset:detail:<id> 已被删除",
+        "检查 asset 所有写路径（编辑、上传版本、审核、发布、归档、修订）是否都调用 invalidate_asset_cache",
+        "若使用 CACHE_TTL，确认 60 秒 TTL 内的旧数据不会让审核页误解状态"
+      ]
+    },
+    {
+      "rank": 2,
+      "failure_type": "unknown",
+      "title": "证据不足，无法可靠归因",
+      "root_cause": "现有日志与 diff 未命中可复核的故障模式；需要更多上下文或人工判断。",
+      "summary": "未找到足够证据支持任何特定的根因候选，本次不猜测，交由人工复核。",
+      "confidence": 0.05,
+      "evidence": [],
+      "suggested_fix": "补充完整 pytest 失败段落、相关 git diff、app 日志与复现步骤后重跑；若涉及环境，请先确认依赖服务健康。",
+      "suggested_checks": [
+        "重新收集完整失败日志并确认可复现",
+        "检查是否需要维护者人工审查"
+      ]
+    }
+  ],
+  "rejected_evidence": [],
+  "has_grounded_evidence": true,
+  "actions_taken": [],
+  "validation": {
+    "schema_valid": true,
+    "issues": [],
+    "evidence_total": 4,
+    "evidence_valid": 4,
+    "evidence_valid_rate": 1.0,
+    "actions_taken": [],
+    "checks_elapsed_ms": 0.7
+  }
+}

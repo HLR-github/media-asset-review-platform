@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>{{ page_title|default('工作台') }} · 融媒工坊</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fed'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='sans-serif' fill='white'%3E%E8%9E%8D%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
+</head>
+<body class="page-{{ page|default('app') }}" data-page="{{ page|default('') }}" data-id="{{ page_id|default('') }}" data-role="{{ current_user.role if current_user else '' }}" data-user-id="{{ current_user.id if current_user else '' }}" data-next="{{ next_url|default('') }}">
+  {% if page == 'login' %}
+    {% block auth_content %}{% endblock %}
+  {% else %}
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <a class="brand" href="{{ url_for('pages.dashboard') }}">
+        <span class="brand-mark">融</span>
+        <span class="brand-text">
+          <strong>融媒工坊</strong>
+          <small>内容资产与审核协同</small>
+        </span>
+      </a>
+      {% if current_user.role in ('director', 'editor', 'photographer') %}
+      <a class="sidebar-upload" href="{{ url_for('pages.assets', upload=1) }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5"/><path d="m7.5 9.5 4.5-4.5 4.5 4.5"/><path d="M5 19h14"/></svg>
+        <span>上传素材</span>
+      </a>
+      {% endif %}
+      <nav class="nav" aria-label="功能导航">
+        <p class="nav-label">我的空间</p>
+        <a class="nav-item {{ 'active' if page == 'dashboard' }}" href="{{ url_for('pages.dashboard') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          首页
+        </a>
+        <p class="nav-label">内容管理</p>
+        <a class="nav-item {{ 'active' if page in ('activities', 'activity') }}" href="{{ url_for('pages.activities') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v5h5M8 13h8M8 17h5"/></svg>
+          活动
+        </a>
+        <a class="nav-item {{ 'active' if page == 'tasks' }}" href="{{ url_for('pages.tasks') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg>
+          任务
+        </a>
+        <a class="nav-item {{ 'active' if page in ('assets', 'asset') }}" href="{{ url_for('pages.assets') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 15-5-5L5 20"/></svg>
+          媒体素材
+        </a>
+        <a class="nav-item {{ 'active' if page in ('documents', 'document') }}" href="{{ url_for('pages.documents') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 12h8M8 16h8"/></svg>
+          文稿
+        </a>
+        {% if current_user.role in ('director', 'editor') %}
+        <p class="nav-label">审核与安全</p>
+        <a class="nav-item {{ 'active' if page == 'review_inbox' }}" href="{{ url_for('pages.review_inbox') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="m8 12 3 3 5-6"/></svg>
+          待审核
+          <span class="nav-hint" id="inbox-nav-count"></span>
+        </a>
+        <a class="nav-item {{ 'active' if page == 'backup' }}" href="{{ url_for('pages.backup') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M4 8V6a2 2 0 0 1 2-2h5v4M9 12h6"/></svg>
+          备份中心
+        </a>
+        <a class="nav-item {{ 'active' if page == 'quality' }}" href="{{ url_for('pages.quality') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 17V9M12 17V5M17 17v-6"/></svg>
+          质量看板
+        </a>
+        {% endif %}
+        {% if current_user.role == 'director' %}
+        <a class="nav-item {{ 'active' if page == 'audit' }}" href="{{ url_for('pages.audit') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.2 7.7 8 9 4.8-1.3 8-4.5 8-9V6Z"/><path d="M12 8v5M12 16h.01"/></svg>
+          审计日志
+        </a>
+        <a class="nav-item {{ 'active' if page == 'users' }}" href="{{ url_for('pages.users') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.7a3 3 0 0 1 0 5.6M18 14.8c2 .7 3 2.4 3 5.2"/></svg>
+          用户管理
+        </a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-foot">
+        <div class="env-card">
+          <span class="dot dot-ok"></span>
+          <div>
+            <strong>本地演示环境</strong>
+            <small>存储、备份与协作服务在线</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="nav-scrim" id="nav-scrim"></div>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="打开导航">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="crumbs" aria-label="当前位置">
+            <a class="crumbs-root" href="{{ url_for('pages.dashboard') }}">我的空间</a>
+            <span class="crumbs-sep">/</span>
+            <span class="crumbs-current">{{ page_title|default('工作台') }}</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="global-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="global-search" type="search" autocomplete="off" placeholder="搜索当前空间内的活动、素材、文稿…" aria-label="全局搜索">
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+          <button class="icon-btn has-badge" id="notif-toggle" type="button" aria-label="通知" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg>
+            <span class="badge-dot" id="notif-dot" hidden></span>
+          </button>
+          <div class="user-pill">
+            <span class="avatar" aria-hidden="true">{{ current_user.name[:1] }}</span>
+            <span class="user-meta">
+              <strong>{{ current_user.name }}</strong>
+              <small>{{ role_label(current_user.role) }}</small>
+            </span>
+          </div>
+          <div class="user-menu">
+            <button class="icon-btn" id="user-menu-toggle" type="button" aria-label="账号菜单" aria-expanded="false">⋯</button>
+            <div class="user-menu-panel" id="user-menu-panel" hidden>
+              <button type="button" class="menu-item" id="change-password-btn">修改密码</button>
+              <button type="button" class="menu-item menu-danger" id="logout-btn">退出登录</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page" id="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">
+        <span>融媒工坊工作台 · 融媒体内容资产与审核协同平台</span>
+        <span>P0 · P1 评审版本</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="notif-panel" id="notif-panel" hidden>
+    <div class="notif-head">
+      <strong>通知</strong>
+      <button type="button" class="link-btn" id="notif-mark-read">全部标为已读</button>
+    </div>
+    <div class="notif-list" id="notif-list"><div class="empty small">正在加载…</div></div>
+  </div>
+  <div class="toast-root" id="toast-root" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modal-root" hidden></div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

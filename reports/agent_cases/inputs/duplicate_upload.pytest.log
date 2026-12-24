@@ -1,0 +1,12 @@
+F
+=================================== FAILURES ===================================
+______________ test_upload_validation_duplicate_version_download _______________
+tests/integration/test_assets_lifecycle_flow.py:61: in test_upload_validation_duplicate_version_download
+    assert duplicate.status_code == 200
+E   assert 201 == 200
+E    +  where 201 = <WrapperTestResponse streamed [201 CREATED]>.status_code
+=========================== short test summary info ============================
+FAILED tests/integration/test_assets_lifecycle_flow.py::test_upload_validation_duplicate_version_download
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 1.85s
+

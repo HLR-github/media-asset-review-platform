@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Review Inbox</p>
+    <h1>待审核</h1>
+    <p class="muted">这里只列出当前送审中的素材与文稿。打开详情后可查看版本并作出审核决定。</p>
+  </div>
+  <div class="page-actions"><button class="btn btn-ghost" id="review-inbox-refresh" type="button">刷新</button></div>
+</section>
+
+<div class="filter-bar filter-bar-tabs">
+  <div class="seg" id="review-kind-filter" role="tablist" aria-label="审核类型">
+    <button class="seg-btn active" type="button" data-review-kind="">全部</button>
+    <button class="seg-btn" type="button" data-review-kind="asset">素材</button>
+    <button class="seg-btn" type="button" data-review-kind="document">文稿</button>
+  </div>
+  <span class="filter-count" id="review-inbox-count">—</span>
+</div>
+
+<div id="review-inbox-list" class="review-list"><div class="empty small">正在加载待审核队列…</div></div>
+{% endblock %}

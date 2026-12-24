@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('pages.assets') }}">媒体素材</a><span>/</span><span id="asset-crumb-title">{{ asset.title }}</span></div>
+<section class="page-head detail-head">
+  <div>
+    <div class="title-line"><h1 id="asset-title">{{ asset.title }}</h1><span id="asset-status-badge"></span></div>
+    <div class="meta-line" id="asset-meta-line"><span class="muted">正在加载素材信息…</span></div>
+  </div>
+  <div class="page-actions" id="asset-actions"></div>
+</section>
+
+<div class="detail-grid">
+  <div class="stack">
+    <section class="card preview-card">
+      <div class="preview-stage" id="asset-preview"><div class="empty small">正在加载预览…</div></div>
+      <div class="preview-caption" id="asset-preview-caption"></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>素材信息</h2><p class="muted small">当前版本的元数据</p></div><button class="btn btn-sm btn-ghost" id="edit-asset-btn" type="button" hidden>编辑信息</button></div>
+      <dl class="detail-list" id="asset-detail-list"></dl>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>版本历史</h2><p class="muted small">每一次上传都会保留独立版本</p></div><button class="btn btn-sm btn-ghost" id="upload-version-btn" type="button" hidden>上传新版本</button></div>
+      <div id="asset-versions"><div class="empty small">正在加载版本…</div></div>
+    </section>
+  </div>
+  <aside class="stack">
+    <section class="card" id="asset-workflow-card">
+      <div class="card-head"><h2>流转与备份</h2></div>
+      <div id="asset-workflow"><div class="empty small">正在加载…</div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>审核记录</h2></div>
+      <div id="asset-reviews"><div class="empty small">正在加载…</div></div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

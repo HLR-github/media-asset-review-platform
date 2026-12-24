@@ -1,0 +1,11 @@
+# Cloudflare named tunnel example. The only origin is Caddy bound to 127.0.0.1:8080.
+tunnel: CHANGE_ME_TUNNEL_ID
+credentials-file: /etc/cloudflared/CHANGE_ME_TUNNEL_ID.json
+
+ingress:
+  - hostname: media.example.invalid
+    service: http://127.0.0.1:8080
+    originRequest:
+      httpHostHeader: media.example.invalid
+      connectTimeout: 10s
+  - service: http_status:404

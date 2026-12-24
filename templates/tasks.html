@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Tasks</p>
+    <h1>任务</h1>
+    <p class="muted">把采访、拍摄与制作安排落到具体的人。摄影师可更新指派给自己的任务状态。</p>
+  </div>
+  {% if current_user.role == 'director' %}
+  <div class="page-actions"><button class="btn btn-primary" id="new-task-btn" type="button">＋ 新建任务</button></div>
+  {% endif %}
+</section>
+
+<div class="filter-bar filter-bar-tabs">
+  <div class="seg" id="task-filter" role="tablist" aria-label="任务筛选">
+    <button class="seg-btn active" type="button" data-task-filter="all">全部任务</button>
+    <button class="seg-btn" type="button" data-task-filter="mine">我的任务</button>
+    <button class="seg-btn" type="button" data-task-filter="TODO">待办</button>
+    <button class="seg-btn" type="button" data-task-filter="DOING">进行中</button>
+    <button class="seg-btn" type="button" data-task-filter="DONE">已完成</button>
+  </div>
+  <select id="task-activity-filter" aria-label="按活动筛选">
+    <option value="">全部活动</option>
+    {% for a in activities_list %}<option value="{{ a.id }}">{{ a.title }}</option>{% endfor %}
+  </select>
+</div>
+
+<section class="card table-card">
+  <div class="table-wrap">
+    <table class="table" id="task-table">
+      <thead><tr><th>任务</th><th>所属活动</th><th>负责人</th><th>截止时间</th><th>状态</th></tr></thead>
+      <tbody id="task-tbody"><tr><td colspan="5"><div class="empty small">正在加载任务…</div></td></tr></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

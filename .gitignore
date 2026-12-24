@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.docker/
+.coverage.*
+.coverage
+coverage.xml
+htmlcov/
+deploy/.env.production
+.env
+var/
+reports/screenshots/*.tmp
+reports/performance_raw.txt
+.DS_Store

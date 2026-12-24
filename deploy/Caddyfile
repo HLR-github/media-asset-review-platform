@@ -1,0 +1,23 @@
+# Edge proxy: Caddy listens on :8080 inside Compose. The host bind address is
+# controlled by WEB_BIND_ADDRESS in docker-compose.yml (default 127.0.0.1;
+# set 0.0.0.0 only for a trusted LAN; production Tunnel deployments keep loopback).
+:8080 {
+    encode zstd gzip
+    reverse_proxy api:8000 {
+        flush_interval -1
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    request_body {
+        max_size 110MB
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy same-origin
+        -Server
+    }
+    log {
+        output stdout
+        format console
+    }
+}

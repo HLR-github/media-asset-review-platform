@@ -1,0 +1,44 @@
+{
+  "provider": "rule_based",
+  "evaluation_set": "reports/agent_cases/cases.jsonl",
+  "per_case_csv": "reports/quality_agent/eval_cases.csv",
+  "n_cases": 13,
+  "top1_hits": 13,
+  "top3_hits": 13,
+  "top1_accuracy": 1.0,
+  "top3_accuracy": 1.0,
+  "evidence_valid": 33,
+  "evidence_total": 33,
+  "evidence_valid_rate": 1.0,
+  "average_analysis_ms": 1.81,
+  "max_analysis_ms": 3.74,
+  "needs_human_review_flagged": 13,
+  "needs_human_review_rate": 1.0,
+  "human_confirmation_rate": "not_measured",
+  "human_correction_rate": "not_measured",
+  "human_review_note": "没有人工盲审标签；needs_human_review 是 Agent 标记比例，不等同于人工确认率。",
+  "splits": {
+    "dev": {
+      "n": 8,
+      "top1_hits": 8,
+      "top3_hits": 8,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0
+    },
+    "holdout": {
+      "n": 5,
+      "top1_hits": 5,
+      "top3_hits": 5,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0
+    }
+  },
+  "definition": {
+    "top1": "report.failure_type == expected failure_type from controlled injection label",
+    "top3": "expected failure_type is among the first 3 diagnosis[].failure_type entries",
+    "evidence": "valid items / all evidence items after schema.finalize_report second-pass re-read",
+    "timing": "trace.elapsed_ms_analysis (wall clock of analyze_case, one local run)",
+    "labels": "dev=8 real injected-fault pytest replay; holdout=5 hand-written synthetic variants"
+  },
+  "actions_taken": 0
+}

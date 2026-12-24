@@ -1,0 +1,13 @@
+F
+=================================== FAILURES ===================================
+_______________ test_viewer_cannot_create_activity _______________
+tests/integration/test_permissions_matrix_flow.py:88: in test_viewer_cannot_create_activity
+    denied = client.post("/api/activities", json={"title": "x"})
+>       assert denied.status_code == 403
+E       AssertionError: assert 201 == 403
+E       AssertionError: assert '201 CREATED' == 'FORBIDDEN'
+----------------------------- Captured log call -----------------------------
+INFO app.api.activities: create_activity user=5 role=viewer
+=========================== short test summary info ============================
+FAILED tests/integration/test_permissions_matrix_flow.py::test_viewer_cannot_create_activity
+1 failed in 1.32s

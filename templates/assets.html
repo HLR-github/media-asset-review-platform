@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Media Library</p>
+    <h1>媒体素材</h1>
+    <p class="muted">图片、视频、音频和文档的统一资产库。每一条素材都有版本、审核与备份状态。</p>
+  </div>
+  {% if current_user.role in ('director', 'editor', 'photographer') %}
+  <div class="page-actions"><button class="btn btn-primary" id="upload-asset-btn" type="button">＋ 上传素材</button></div>
+  {% endif %}
+</section>
+
+<div class="filter-bar">
+  <div class="search-input">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+    <input id="asset-search" type="search" placeholder="搜索素材标题、标签或文件名…">
+  </div>
+  <select id="asset-status-filter" aria-label="按状态筛选">
+    <option value="">全部状态</option>
+    <option value="DRAFT">草稿</option>
+    <option value="SUBMITTED">待审核</option>
+    <option value="APPROVED">已通过</option>
+    <option value="REJECTED">已退回</option>
+    <option value="PUBLISHED">已发布</option>
+    <option value="ARCHIVED">已归档</option>
+  </select>
+  <select id="asset-activity-filter" aria-label="按活动筛选">
+    <option value="">全部活动</option>
+    {% for a in activities_list %}<option value="{{ a.id }}">{{ a.title }}</option>{% endfor %}
+  </select>
+  <span class="filter-count" id="asset-count">—</span>
+</div>
+
+<div class="asset-grid" id="asset-grid" aria-live="polite">
+  <div class="empty small">正在加载素材…</div>
+</div>
+<div class="load-more"><button class="btn btn-ghost" id="asset-load-more" type="button" hidden>加载更多</button></div>
+{% endblock %}

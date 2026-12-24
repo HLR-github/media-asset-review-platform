@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="breadcrumbs"><a href="{{ url_for('pages.activities') }}">活动</a><span>/</span><span>{{ activity.title }}</span></div>
+<section class="page-head detail-head">
+  <div>
+    <div class="title-line">
+      <h1 id="activity-title">{{ activity.title }}</h1>
+      <span class="badge badge-{{ activity.status|lower }}" id="activity-status">{{ status_label(activity.status) }}</span>
+    </div>
+    <p class="muted" id="activity-description">{{ activity.description or '暂无描述' }}</p>
+    <div class="meta-line">
+      {% if activity.category %}<span class="chip">{{ activity.category }}</span>{% endif %}
+      {% if activity.term %}<span class="chip chip-soft">{{ activity.term }}</span>{% endif %}
+      <span>负责人 {{ activity.owner.name if activity.owner else '—' }}</span>
+      <span>截止 {% if activity.deadline_at %}<time data-dt="{{ activity.deadline_at.isoformat() }}Z">{{ local_dt(activity.deadline_at) }}</time>{% else %}未设置{% endif %}</span>
+    </div>
+  </div>
+  <div class="page-actions">
+    {% if current_user.role in ('director', 'editor', 'photographer') %}
+    <a class="btn btn-ghost" href="{{ url_for('pages.assets') }}?activity_id={{ activity.id }}&amp;upload=1">上传素材</a>
+    {% endif %}
+    {% if current_user.role in ('director', 'editor') %}
+    <button class="btn btn-primary" id="new-doc-btn" type="button">＋ 新建文稿</button>
+    {% endif %}
+    {% if current_user.role == 'director' %}
+    <button class="btn btn-ghost" id="edit-activity-btn" type="button">编辑活动</button>
+    {% endif %}
+  </div>
+</section>
+
+<section class="stat-grid stat-grid-4">
+  <article class="stat-card compact"><span class="stat-label">素材</span><div class="stat-value" id="act-stat-assets">—</div><span class="stat-sub">可访问的媒体资产</span></article>
+  <article class="stat-card compact"><span class="stat-label">文稿</span><div class="stat-value" id="act-stat-documents">—</div><span class="stat-sub">新闻稿 + 推送稿</span></article>
+  <article class="stat-card compact"><span class="stat-label">任务</span><div class="stat-value" id="act-stat-tasks">—</div><span class="stat-sub">拍摄与制作待办</span></article>
+  <article class="stat-card compact"><span class="stat-label">任务完成率</span><div class="stat-value" id="act-stat-rate">—</div><span class="stat-sub">已完成 / 全部任务</span></article>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <div class="card-head"><div><h2>内容清单</h2><p class="muted small">本活动下的素材、文稿与任务</p></div></div>
+    <div class="tabs" role="tablist" aria-label="活动内容">
+      <button class="tab active" type="button" data-tab-target="tab-act-assets">素材</button>
+      <button class="tab" type="button" data-tab-target="tab-act-documents">文稿</button>
+      <button class="tab" type="button" data-tab-target="tab-act-tasks">任务</button>
+    </div>
+    <div class="tab-pane active" id="tab-act-assets"><div class="empty small">正在加载素材…</div></div>
+    <div class="tab-pane" id="tab-act-documents"><div class="empty small">正在加载文稿…</div></div>
+    <div class="tab-pane" id="tab-act-tasks">
+      {% if current_user.role == 'director' %}<div class="pane-actions"><button class="btn btn-sm btn-primary" id="new-task-btn" type="button">＋ 新建任务</button></div>{% endif %}
+      <div id="act-task-list"><div class="empty small">正在加载任务…</div></div>
+    </div>
+  </section>
+  <aside class="stack">
+    <section class="card">
+      <div class="card-head"><div><h2>流转概览</h2><p class="muted small">素材审核与文稿发布</p></div></div>
+      <div id="activity-progress" class="progress-list"><div class="empty small">正在加载…</div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>快捷操作</h2></div>
+      <div class="quick-list">
+        <a href="{{ url_for('pages.assets') }}?activity_id={{ activity.id }}">查看全部素材 <span>→</span></a>
+        <a href="{{ url_for('pages.documents') }}?activity_id={{ activity.id }}">查看全部文稿 <span>→</span></a>
+        <a href="{{ url_for('pages.tasks') }}">任务中心 <span>→</span></a>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

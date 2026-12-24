@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div class="login-shell">
+  <section class="login-hero">
+    <div class="login-hero-inner">
+      <a class="brand brand-on-dark" href="{{ url_for('pages.login') }}">
+        <span class="brand-mark">融</span>
+        <span class="brand-text"><strong>融媒工坊</strong><small>内容资产与审核协同平台</small></span>
+      </a>
+      <div class="hero-copy">
+        <p class="eyebrow">Media Asset &amp; Review Workspace</p>
+        <h1>从一条素材，<br>到一篇可发布的内容。</h1>
+        <p>把活动、拍摄、素材版本、文稿编审和备份串成一条清晰、可追责的工作流。</p>
+      </div>
+      <div class="hero-points">
+        <div class="hero-point">
+          <span class="num">01</span>
+          <div><strong>素材有版本</strong><p>每次上传都可回看、可审核、可追溯，重复上传自动识别。</p></div>
+        </div>
+        <div class="hero-point">
+          <span class="num">02</span>
+          <div><strong>编审有章法</strong><p>新闻稿与推送稿分型管理，草稿冲突提示，变更请求可追踪。</p></div>
+        </div>
+        <div class="hero-point">
+          <span class="num">03</span>
+          <div><strong>发布有底气</strong><p>备份状态一目了然，未备份成功的素材不会被误归档。</p></div>
+        </div>
+      </div>
+      <p class="hero-foot">P0 · P1 评审版本 · 活动 / 任务 / 素材 / 文稿 / 审核 / 备份 / 审计</p>
+    </div>
+    <div class="login-orbit orbit-one"></div>
+    <div class="login-orbit orbit-two"></div>
+  </section>
+  <section class="login-panel">
+    <div class="login-box">
+      <div class="login-heading">
+        <p class="eyebrow">欢迎回来</p>
+        <h2>登录融媒工坊</h2>
+        <p class="muted">使用分配给你的工作账号进入协同空间。</p>
+      </div>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email">邮箱</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" placeholder="name@demo.local" required>
+        </div>
+        <div class="field">
+          <label for="login-password">密码</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+        </div>
+        <div id="login-error" class="form-error" role="alert" hidden></div>
+        <button class="btn btn-primary btn-block btn-lg" id="login-submit" type="submit">进入工作台</button>
+      </form>
+      <div class="demo-box">
+        <div class="demo-box-head">
+          <strong>演示账号</strong>
+          <span>统一密码：<code>Demo@12345</code></span>
+        </div>
+        <div class="demo-accounts">
+          <button type="button" class="demo-account" data-email="director@demo.local"><span class="avatar sm role-director">导</span><span><strong>主任</strong><small>director@demo.local</small></span></button>
+          <button type="button" class="demo-account" data-email="editor@demo.local"><span class="avatar sm role-editor">编</span><span><strong>编辑</strong><small>editor@demo.local</small></span></button>
+          <button type="button" class="demo-account" data-email="photographer@demo.local"><span class="avatar sm role-photographer">摄</span><span><strong>摄影</strong><small>photographer@demo.local</small></span></button>
+          <button type="button" class="demo-account" data-email="contributor@demo.local"><span class="avatar sm role-contributor">通</span><span><strong>记者/通讯员</strong><small>contributor@demo.local</small></span></button>
+          <button type="button" class="demo-account" data-email="viewer@demo.local"><span class="avatar sm role-viewer">阅</span><span><strong>审阅</strong><small>viewer@demo.local</small></span></button>
+        </div>
+      </div>
+    </div>
+    <p class="login-copyright">© 2026 融媒工坊 · 融媒体内容资产与审核协同平台</p>
+  </section>
+</div>
+{% endblock %}

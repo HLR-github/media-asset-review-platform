@@ -1,0 +1,10 @@
+F
+=================================== FAILURES ===================================
+____________________ test_upload_requires_mysql ____________________
+tests/integration/test_assets_flow.py:24: in test_upload_requires_mysql
+    client.get("/api/assets")
+E   sqlalchemy.exc.OperationalError: (pymysql.err.OperationalError) (2003, "Can't connect to MySQL server on '127.0.0.1'")
+E   Connection refused
+=========================== short test summary info ============================
+ERROR tests/integration/test_assets_flow.py::test_upload_requires_mysql
+1 error in 0.43s
