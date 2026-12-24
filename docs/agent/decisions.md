@@ -21,7 +21,7 @@
 | 测试全部集成式连接真实 MySQL/Redis/S3 | 需求明确禁止 mock 凑覆盖率 | 需要本地服务；测试库 `media_review_test`、Redis DB 15、`*-test` bucket |
 | 生产 `.env`、tunnel 凭证、Docker 不提交 | 安全规则 | `.gitignore` 忽略 `.env`、`deploy/.env.production`；示例占位 |
 | 使用 Playwright/Chromium 生成真实截图 | 需求要求实际运行截图 | 依赖 `.venv` 的 playwright 及 Chromium；脚本重新可跑 |
-| 不在 README 放 CI“通过”徽章 | GitHub 未推送，CI 未运行 | 说明工作流就绪、状态未验证；推送后再加 badge |
+| README 放 CI“通过”徽章 | 首次 GitHub Actions 运行真实通过 | 徽章链接到 run 51525047622；不把“工作流写好”说成“CI 通过” |
 | SQLite 不使用 | 真实 MySQL 集成是 P1 验收关键 | 所有测试连 MySQL；SQLite 仅可能用于快速脚本但未用于验收 |
 | 上传默认上限 100MB；大视频不在范围 | 产品边界明确 | Caddy max_size 110MB；README 说明分片/对象直传后续 |
 | 数据为合成演示；不使用真实资料 | 合规与需求 | 种子/截图/测试都合成 |

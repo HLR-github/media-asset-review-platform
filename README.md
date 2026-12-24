@@ -1,10 +1,12 @@
 # 融媒工坊 · 融媒体内容资产与审核协同平台
 
+[![CI](https://github.com/HLR-github/media-asset-review-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/HLR-github/media-asset-review-platform/actions/workflows/ci.yml)
+
 面向校园/学院融媒体中心（按 **35 人团队场景**设计：1 名主任、6 名编辑、12 名摄影、10 名记者/通讯员、6 名审阅）的内容资产与审核协同平台。它把“活动 → 任务 → 素材 → 新闻稿/推送稿 → 审核/发布 → 自动备份”收拢到一条可追溯的流程里，重点解决素材散落、照片忘备份、新闻稿版本不一致、跨部门推送稿改不同步四类问题。
 
 > 本仓库交付范围为 **P0 + P1 + P2（Quality Agent CLI，只读规则基线）**。P3（百度网盘真实适配、diff-aware 测试选择等）**未实现**，详见 [已知限制](#已知限制与未完成项)。
 > 页面中的数据、图片、账号均为**合成演示数据**；没有真实学生数据。
-> 当前没有推送 GitHub；`.github/workflows/ci.yml` 已写好但**尚未在 GitHub Actions 上运行**，因此 README 不放“CI 已通过”的徽章，只记录本地真实结果。
+> 仓库已公开：<https://github.com/HLR-github/media-asset-review-platform>。`.github/workflows/ci.yml` 已在 GitHub Actions 实际运行并通过（run [51525047622](https://github.com/HLR-github/media-asset-review-platform/actions/runs/51525047622)）；CI 用过的 `minio/minio` 镜像已不可用，工作流和本地 compose 一样使用 S3 兼容的 RustFS。
 
 ![登录页](reports/screenshots/01-login.png)
 
@@ -145,7 +147,7 @@ python3.12 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 **本地实测（2026-12-24）**：`100 passed`，总覆盖率 **88.03%**，ruff 无报错；证据 `reports/pytest.txt`、`reports/coverage.xml`、`reports/coverage-html/`。日志与覆盖率为实际运行产物。测试策略见 [docs/test_strategy.md](docs/test_strategy.md)。
 
-CI 工作流：`.github/workflows/ci.yml` 使用 MySQL 8 / Redis 7 / MinIO 服务容器，执行迁移、pytest + coverage、ruff，并上传日志/覆盖率 artifact。**当前未推送 GitHub，未取得 CI 运行结论；CI 徽章必须在首次推送并真实通过后再添加。**
+CI 工作流：`.github/workflows/ci.yml` 使用 MySQL 8 / Redis 7 / RustFS（S3 兼容）服务容器，执行迁移、pytest + coverage、ruff，并上传日志/覆盖率 artifact。**GitHub Actions 已真实通过：run 51525047622（commit e92c5b1），100 passed in 95.19s，coverage 87.99%。**
 
 ### 故障注入结果摘要（实测）
 
@@ -240,7 +242,7 @@ P2 已实现为**离线、只读、规则基线**，不是在线 LLM。入口：
 
 ## 已知限制与未完成项
 
-- **GitHub Actions 尚未运行**（未推送 GitHub，用户尚未授权）；CI 文件为已准备状态，不是通过状态。
+- GitHub Actions 已实际运行并通过（见上方 CI 徽章与 run 51525047622）；本地测试数字与 CI 的差异仅来自运行环境与覆盖率统计。
 - **P2 Quality Agent 是规则基线**：仅 8 条真实故障注入日志 + 5 条同作者手写 holdout（非盲测）上 Top-1 13/13；没有真实人工采纳/修正率，也没有在线 LLM 推理。只输出只读建议，不改代码、不自动提交、不执行任意 shell；不能当作生产准确率或全自动修复承诺。
 - **P3 未实现**：百度网盘真实适配、diff-aware 测试选择、flaky 检测、质量看板增强。
 - 未做完整的数据库时间点/每日逻辑恢复演练；未接入真实 Cloudflare Tunnel（模板/步骤已给，需用户域名与凭证）。

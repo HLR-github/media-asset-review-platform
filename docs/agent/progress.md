@@ -42,7 +42,7 @@ export PATH="$HOME/.orbstack/bin:$PATH"
 
 ## 已知问题/收尾项
 
-- **CI 未运行**：无 GitHub 远端；只有本地 lint/test/cov 证据。README 不放通过徽章。
+- **CI 已运行并通过**：公开仓库 `HLR-github/media-asset-review-platform`，GitHub Actions run `51525047622`（commit `e92c5b1`）通过，100 passed / coverage 87.99%；README 已加 CI 徽章。
 - 未做完整 MySQL 恢复演练；`reports/restore_drill.md` 不存在。
 - P2 Quality Agent 已实现为离线规则基线；`reports/agent_evaluation.csv` 引用 P2 指标，详细见 `reports/quality_agent/evaluation_summary.json`。
 
@@ -83,7 +83,7 @@ export PATH="$HOME/.orbstack/bin:$PATH"
 - API/UI：`GET /api/quality/agent-report` 仅 director，读 `reports/quality_agent/latest_report.json` 与评测摘要；`/quality` 页面为 director 显示“质量巡检 Agent · 最近报告”卡片（editor 不渲染）；`static/app.js` 新增 `loadAgent()`，`node --check` 通过。
 - 测试：新增 `tests/unit/test_quality_agent.py`（19 passed，含 13 评测参数化/证据伪造/CLI 往返）与 `tests/integration/test_quality_agent_api.py`（2 passed，角色门禁+页面块）。
 - 全量回归（2026-12-24 13:40，`.venv/bin/python -m pytest -q --cov=app ... --cov-fail-under=80`）：**100 passed in 95.84s；Total coverage: 88.03%；ruff clean**。`reports/pytest.txt`、`reports/coverage.xml` 已更新。
-- 未做：P3；LLM 接入；人工采纳/修正率；在线自动修复；CI 远端未验证；临时隧道/局域网跨设备问题仍未结案（用户要求先放）。
+- 未做：P3；LLM 接入；人工采纳/修正率；在线自动修复；临时隧道/局域网跨设备问题仍未结案（用户要求先放）。CI 远端已验证（run 51525047622）。
 
 ## P2 提示词模板与 DeepSeek Harness 适配（2026-12-24 13:36–13:40）
 

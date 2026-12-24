@@ -20,5 +20,5 @@ Quality Agent (P2),average_analysis_ms,1.81,reports/quality_agent/evaluation_sum
 Quality Agent (P2),needs_human_review_rate,1.0,reports/quality_agent/evaluation_summary.json,Agent 标记比例，不等同于人工确认率
 Quality Agent (P2),human_confirmation_rate,not_measured,reports/quality_agent/evaluation_summary.json,未做人工盲审，不能编造
 Quality Agent (P2),actions_taken,0,reports/quality_agent/evaluation_summary.json,只读，不自动改代码
-CI,github_actions_run,not_run,.github/workflows/ci.yml,本地仓库尚无远端/未获得推送凭证
+CI,github_actions_run,passed,https://github.com/HLR-github/media-asset-review-platform/actions/runs/51525047622,100 passed; coverage 87.99%; run 51525047622
 Ops,mysql_full_restore_drill,not_done,docs/deployment.md,仅做对象备份对账，不是删库恢复演练

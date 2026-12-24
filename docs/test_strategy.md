@@ -77,7 +77,7 @@ cd media-asset-review-platform
 
 ## 未覆盖/风险
 
-- 未运行 GitHub Actions（未推送）；CI 在工作流层面已配置 MySQL/Redis/MinIO 服务，但首次远端运行仍需验证。
+- GitHub Actions 已运行并通过（run 51525047622）：工作流使用 MySQL/Redis/RustFS 服务容器，lint、迁移冒烟、测试与 80% coverage gate 均通过（100 passed / 87.99% coverage）。
 - 测试全部属于集成层，没有单独单元层目录；覆盖率 91% 以集成测试达成为准，不靠写 mock 凑数。
 - 没有公网/长时压测；并发用例覆盖关键版本竞争、审核/发布竞争，未覆盖所有 API 的所有竞态组合。
 - 没有针对真实 Cloudflare Tunnel 的端到端测试（无域名/凭证）。

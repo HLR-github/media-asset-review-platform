@@ -13,7 +13,7 @@
 - [x] 8. 实时与可观测：Redis Pub/Sub + SSE、Last-Event-ID 重放、心跳、轮询兜底；health/ready/metrics、JSON 日志。
 - [x] 9. 页面：Jinja2 + CSS + app.js；登录、仪表盘、活动/任务、素材/文稿详情、审核收件箱、备份、质量、审计、用户页。
 - [x] 10. 测试：真实 MySQL/Redis/S3 的 75 测试通过；覆盖率 91.62%；ruff。
-- [ ] 11. CI 远端：`.github/workflows/ci.yml` 写好；未推送 GitHub → 未运行（用户尚未授权远端，不是代码失败）。
+- [x] 11. CI 远端：`.github/workflows/ci.yml` 已推送公开 GitHub；Actions run 51525047622 通过（100 passed / 87.99% coverage）；首次运行因已失效的 MinIO 镜像失败，已改用 RustFS 修复。
 - [x] 12. 故障注入/性能/演练脚本：8/8 检出；performance.json；backup_drill.json；live_update.json；9 张 Playwright 截图。
 - [x] 13. P2 Quality Agent CLI：离线只读规则基线（`app/quality_agent/`）、固定 schema、证据独立复核、13 条评测、director 只读报告 API/页面；100 passed / 88.03% coverage。
 - [ ] 14. P3（百度网盘适配、diff-aware 測試选择、flaky 检测等）：**未实现**。
@@ -28,14 +28,14 @@
 | M1 | 可用纵切：登录 → 活动/任务 → 上传 → 审核 → 发布/归档 | 完成 |
 | M2 | 文稿与协作（版本/diff/CR/collab/PUSH） | 完成 |
 | M3 | 备份 worker、SSE、观测 | 完成，已实测 |
-| M4 | 测试/故障/性能/截图证据 | 本地完成；CI 未运行 |
+| M4 | 测试/故障/性能/截图证据 | 本地完成；GitHub CI 已通过（run 51525047622） |
 | M5 | 文档/生产 compose/交付 | 完成（已空卷实测） |
 
 ## 已知未完成/边界
 
-- CI 尚未在 GitHub 运行（没有远端/凭证）。
+- CI 已在 GitHub 运行并通过（run 51525047622）。
 - P3 未实现（百度网盘适配、diff-aware 测试选择、flaky 检测、质量看板增强）。
 - P2 已实现，但只是规则基线（13 条非盲测样本、无人工采纳率/在线 LLM），不得声称生产准确率。
 - MySQL 完整恢复演练未做；Cloudflare Tunnel/公网验收未做（无域名凭证）。
 - `reports/agent_evaluation.csv` 是交付指标总表（P0+P1 + P2 指标引用），Quality Agent 详细评测见 `reports/quality_agent/evaluation_summary.json`。
-- 当前阶段：**P0+P1+P2 已本地实测**；等待用户验收。P3、GitHub CI、公网部署按约定未做；另有一处临时隧道/LAN 访问排障未完成。
+- 当前阶段：**P0+P1+P2 已本地实测，并已发布到公开 GitHub 且 CI 通过**；等待用户验收。P3、公网部署按约定未做；另有一处临时隧道/LAN 访问排障未完成。
